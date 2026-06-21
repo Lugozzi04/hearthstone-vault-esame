@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">Accesso</span>
+  <h1 class="display-6 fw-bold mt-2">Entra nel Vault</h1>
+  <p class="text-muted mb-0">Accedi per creare mazzi e partecipare ai tornei.</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="narrow-shell">
+  <form method="post" class="glass-card form-shell">
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    {% if next %}
+      <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+    <button type="submit" class="btn btn-gold">Login</button>
+  </form>
+</div>
+{% endblock %}

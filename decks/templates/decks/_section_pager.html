@@ -1,0 +1,15 @@
+{% if page_obj and page_obj.paginator.num_pages > 1 %}
+  <nav class="section-pager" aria-label="Paginazione sezione">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-outline-light btn-sm" href="?{% if page_obj.base_query %}{{ page_obj.base_query }}&{% endif %}{{ page_obj.page_param }}={{ page_obj.previous_page_number }}#{{ page_obj.anchor }}">Indietro</a>
+    {% else %}
+      <span class="btn btn-outline-light btn-sm disabled">Indietro</span>
+    {% endif %}
+    <span class="small text-muted">Pagina {{ page_obj.number }} di {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="btn btn-outline-light btn-sm" href="?{% if page_obj.base_query %}{{ page_obj.base_query }}&{% endif %}{{ page_obj.page_param }}={{ page_obj.next_page_number }}#{{ page_obj.anchor }}">Avanti</a>
+    {% else %}
+      <span class="btn btn-outline-light btn-sm disabled">Avanti</span>
+    {% endif %}
+  </nav>
+{% endif %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_editing %}Modifica liste{% else %}Carica liste{% endif %} | {{ tournament.title }}{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">{% if is_editing %}Modifica liste torneo{% else %}Carica liste torneo{% endif %}</span>
+  <h1 class="display-6 fw-bold mt-2">{{ tournament.title }}</h1>
+  <p class="text-muted mb-0">Puoi cambiare BattleTag e tre deck code finche il torneo non va in corso.</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="glass-card form-shell narrow-shell">
+  <form method="post">
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-gold" type="submit">{% if is_editing %}Salva modifiche{% else %}Conferma iscrizione{% endif %}</button>
+      <a class="btn btn-outline-light" href="{% url 'tournaments:tournament_detail' tournament.pk %}">Annulla</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

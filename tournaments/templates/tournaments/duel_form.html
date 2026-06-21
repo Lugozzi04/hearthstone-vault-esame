@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Nuova sfida | Tornei{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">1v1</span>
+  <h1 class="display-6 fw-bold mt-2">Pubblica una sfida.</h1>
+  <p class="text-muted mb-0">Inserisci BattleTag e deck code. Un altro utente potrà unirsi alla sfida.</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="glass-card form-shell narrow-shell">
+  <form method="post">
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    <button class="btn btn-gold" type="submit">Pubblica sfida</button>
+  </form>
+</section>
+{% endblock %}

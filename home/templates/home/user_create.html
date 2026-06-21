@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Registrazione | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">Account utenti</span>
+  <h1 class="display-6 fw-bold mt-2">Iscriviti per creare i tuoi mazzi.</h1>
+  <p class="text-muted mb-0">L'account verra assegnato al gruppo Utente.</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="narrow-shell">
+  <form method="post" class="glass-card form-shell">
+    {% csrf_token %}
+    {% include "_form_fields.html" %}
+    <button type="submit" class="btn btn-gold">Registrati</button>
+  </form>
+</div>
+{% endblock %}

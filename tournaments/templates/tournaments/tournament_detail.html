@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{{ tournament.title }} | Tornei{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <div class="deck-row-top">
+    <div>
+      <span class="eyebrow">{% if tournament.is_duel %}Sfida 1v1{% else %}Torneo{% endif %}</span>
+      <h1 class="display-6 fw-bold mt-2">{{ tournament.title }}</h1>
+      <p class="text-muted mb-0">
+        {{ tournament.get_status_display }} —
+        {% if tournament.is_duel %}
+          {{ tournament.registrations.count }}/2 giocatori — Best of {{ tournament.best_of }}
+        {% else %}
+          {{ tournament.registrations.count }}/{{ tournament.max_players }} iscritti — Best of {{ tournament.best_of }}
+        {% endif %}
+      </p>
+      {% if tournament.scheduled_at %}
+        <p class="text-muted mb-0">In programma: {{ tournament.scheduled_at|date:"d/m/Y H:i" }}</p>
+      {% endif %}
+      {% if tournament.prize_pool %}
+        <p class="text-muted mb-0">Montepremi: {{ tournament.prize_pool }}</p>
+      {% endif %}
+    </div>
+    {% if user.is_staff %}
+      <a class="btn btn-soft btn-sm" href="{% url 'admin:tournaments_tournament_change' tournament.pk %}">Gestisci</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Descrizione</h2>
+      </div>
+      <p class="text-muted mb-0">{{ tournament.description|default:"Nessuna descrizione." }}</p>
+    </div>
+
+    <div class="glass-card mb-4" id="participants">
+      <div class="section-head">
+        <h2>Partecipanti</h2>
+      </div>
+      <div class="stack-gap bounded-list bounded-list-sm">
+        {% for reg in participants %}
+          <div class="deck-row-top">
+            <span>@{{ reg.user.username }}</span>
+            <span class="small text-muted">{{ reg.battle_tag }}</span>
+          </div>
+        {% empty %}
+          <div class="text-muted">Nessun iscritto.</div>
+        {% endfor %}
+      </div>
+      {% include "decks/_section_pager.html" with page_obj=participants_page %}
+    </div>
+
+    {% if can_edit_registration %}
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Le tue liste</h2>
+        <a class="btn btn-gold btn-sm" href="{% url 'tournaments:tournament_register' tournament.pk %}">Modifica liste</a>
+      </div>
+      <p class="text-muted small mb-2">BattleTag: {{ registration.battle_tag }}</p>
+      {% include "decks/_decklist_panel.html" with decklists=my_decklists %}
+    </div>
+    {% endif %}
+
+    {% if tournament.is_duel and tournament.status == "OPEN" and user.is_authenticated and not registration %}
+      <div class="glass-card form-shell mb-4">
+        <div class="section-head">
+          <h2>Unisciti alla sfida</h2>
+        </div>
+        <form method="post" action="{% url 'tournaments:tournament_join' tournament.pk %}">
+          {% csrf_token %}
+          {% include "_form_fields.html" with form=join_form %}
+          <button class="btn btn-gold" type="submit">Partecipa</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if not tournament.is_duel %}
+      {% if can_register %}
+        <div class="glass-card">
+          <div class="section-head"><h2>Iscriviti</h2></div>
+          <a class="btn btn-gold" href="{% url 'tournaments:tournament_register' tournament.pk %}">Iscriviti</a>
+        </div>
+      {% elif not user.is_authenticated and tournament.can_register %}
+        <div class="glass-card">
+          <p class="text-muted mb-3">Accedi per iscriverti al torneo.</p>
+          <a class="btn btn-gold" href="{% url 'home:login' %}">Login</a>
+        </div>
+      {% elif registration and not can_edit_registration %}
+        <div class="glass-card">
+          <p class="text-muted mb-3">Sei iscritto con BattleTag {{ registration.battle_tag }}.</p>
+          <div class="d-flex flex-wrap gap-2">
+            {% if can_edit_registration %}
+              <a class="btn btn-gold btn-sm" href="{% url 'tournaments:tournament_register' tournament.pk %}">Modifica liste</a>
+            {% endif %}
+            {% if user_current_match %}
+              <a class="btn btn-outline-light btn-sm" href="{% url 'tournaments:tournament_match_detail' user_current_match.pk %}">Scontro</a>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="col-lg-8">
+    {% if not tournament.is_duel %}
+      <div class="section-head" id="bracket">
+        <h2>Bracket</h2>
+        {% if match_count %}
+          <a class="btn btn-gold btn-sm" href="{% url 'tournaments:tournament_bracket' tournament.pk %}">Apri bracket completo</a>
+        {% endif %}
+      </div>
+      {% if match_count %}
+        <section class="glass-card">
+          <div class="deck-row-top mb-3">
+            <div>
+              <h3 class="h5 mb-1">Round corrente: {{ latest_round }}</h3>
+              <div class="small text-muted">{{ match_count }} match totali nel bracket.</div>
+            </div>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'tournaments:tournament_bracket' tournament.pk %}">Vista grande</a>
+          </div>
+          <div class="stack-gap">
+            {% for match in latest_matches %}
+              <article class="mini-meta-card">
+                <div class="small text-muted mb-2">Match {{ match.match_number }} - {{ match.get_status_display }}</div>
+                <div class="bracket-player">
+                  <span>{{ match.player1.battle_tag|default:"Da definire" }}</span>
+                  <strong>{{ match.player1_score }}</strong>
+                </div>
+                <div class="bracket-player {% if not match.player2 %}bracket-bye{% endif %}">
+                  <span>{{ match.player2.battle_tag|default:"BYE" }}</span>
+                  <strong>{{ match.player2_score }}</strong>
+                </div>
+                {% if match.winner %}
+                  <div class="small text-muted mt-2">Winner: {{ match.winner.battle_tag }}</div>
+                {% endif %}
+                {% if user.is_authenticated and match.is_playable %}
+                  <a class="btn btn-outline-light btn-sm mt-3" href="{% url 'tournaments:tournament_match_detail' match.pk %}">Apri match</a>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% else %}
+        <div class="glass-card">
+          Il bracket verrà generato dallo staff quando il torneo parte.
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

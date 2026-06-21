@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Match {{ match.match_number }} | {{ match.tournament.title }}{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">{{ match.tournament.title }}</span>
+  <h1 class="display-6 fw-bold mt-2">Round {{ match.round_number }} - Match {{ match.match_number }}</h1>
+  <p class="text-muted mb-0">{{ match.get_status_display }} - {{ match.player1_score }} / {{ match.player2_score }}</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    {% if both_bans_complete %}
+      <div class="alert alert-success">Ban completati: entrambi i player hanno bannato un deck.</div>
+    {% elif wait_for_bans %}
+      <div class="alert alert-warning">In attesa che entrambi i player completino il ban.</div>
+    {% endif %}
+
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Score</h2>
+        {% if match.winner %}<span class="tier-chip">Winner: {{ match.winner.battle_tag }}</span>{% endif %}
+      </div>
+      {% if can_manage_match %}
+        <form method="post" action="{% url 'tournaments:tournament_match_score' match.pk %}" class="form-shell">
+          {% csrf_token %}
+          <div class="row g-3">
+            {% include "_form_fields.html" with form=score_form field_wrapper_class="col-md-6" %}
+          </div>
+          <button class="btn btn-gold btn-sm mt-3" type="submit">Segnala score</button>
+        </form>
+      {% else %}
+        <p class="text-muted mb-0">Solo i player coinvolti e lo staff possono segnalare o modificare lo score.</p>
+      {% endif %}
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="glass-card h-100">
+          <h2 class="h5">{{ match.player1.battle_tag }}</h2>
+          <div class="small text-muted mb-3">@{{ match.player1.user.username }}</div>
+          {% include "decks/_decklist_panel.html" with decklists=player1_decks banned_deck=display_player1_banned_deck %}
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="glass-card h-100">
+          <h2 class="h5">{{ match.player2.battle_tag }}</h2>
+          <div class="small text-muted mb-3">@{{ match.player2.user.username }}</div>
+          {% include "decks/_decklist_panel.html" with decklists=player2_decks banned_deck=display_player2_banned_deck %}
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card mt-4 form-shell">
+      <div class="section-head">
+        <h2>Ban mazzo</h2>
+      </div>
+      {% if not can_manage_match %}
+        <p class="text-muted mb-0">Solo i player coinvolti e lo staff possono gestire i ban.</p>
+      {% elif both_bans_complete %}
+        <p class="text-muted mb-0">I ban sono chiusi e non possono essere modificati.</p>
+      {% elif user_has_submitted_ban %}
+        <p class="text-muted mb-0">Hai gia salvato il tuo ban. Il risultato verra rivelato quando anche l'altro player avra bannato.</p>
+      {% elif can_submit_ban %}
+        <form method="post" action="{% url 'tournaments:tournament_match_ban' match.pk %}">
+          {% csrf_token %}
+          {% if user.is_staff and not user_side %}
+            <div class="mb-3">
+              <label class="form-label">Player da colpire</label>
+              <select name="target" class="form-select">
+                {% if not match.player1_banned_deck %}<option value="player1">{{ match.player1.battle_tag }}</option>{% endif %}
+                {% if not match.player2_banned_deck %}<option value="player2">{{ match.player2.battle_tag }}</option>{% endif %}
+              </select>
+            </div>
+          {% endif %}
+          {% include "_form_fields.html" with form=ban_form %}
+          <button class="btn btn-soft btn-sm" type="submit">Salva ban</button>
+        </form>
+      {% else %}
+        <p class="text-muted mb-0">Ban non disponibile.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if can_view_match_chat %}
+      {% url 'tournaments:tournament_match_message' match.pk as chat_action_url %}
+      {% include "_chat_panel.html" with chat_title="Chat segnalazioni" chat_dom_id="match-chat" chat_action_url=chat_action_url %}
+    {% else %}
+      <div class="glass-card">
+        <div class="section-head">
+          <h2>Chat privata</h2>
+        </div>
+        <p class="text-muted mb-0">La chat segnalazioni e visibile solo ai due player e allo staff.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

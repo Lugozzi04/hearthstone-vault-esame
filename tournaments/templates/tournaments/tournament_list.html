@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Tornei | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">Competitivo</span>
+  <h1 class="display-6 fw-bold mt-2">Tornei e sfide 1v1.</h1>
+  <p class="text-muted mb-0">Iscriviti ai tornei aperti o pubblica una sfida diretta contro un altro player.</p>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+<div class="section-head" id="my-current-tournaments">
+  <h2>I miei tornei in corso</h2>
+  {% if user.is_superuser %}
+    <a class="btn btn-gold btn-sm" href="{% url 'admin:tournaments_tournament_add' %}">Crea torneo</a>
+  {% endif %}
+</div>
+
+<div class="stack-gap bounded-list mb-4">
+  {% for tournament in my_current_tournaments %}
+    {% include "tournaments/_tournament_card.html" with tournament=tournament %}
+  {% empty %}
+    <div class="glass-card">Non sei iscritto a tornei in corso.</div>
+  {% endfor %}
+</div>
+{% include "decks/_section_pager.html" with page_obj=my_current_tournaments_page %}
+
+<div class="section-head" id="my-past-tournaments">
+  <h2>I miei tornei passati</h2>
+</div>
+
+<div class="stack-gap bounded-list mb-4">
+  {% for tournament in my_past_tournaments %}
+    {% include "tournaments/_tournament_card.html" with tournament=tournament %}
+  {% empty %}
+    <div class="glass-card">Non hai ancora tornei conclusi.</div>
+  {% endfor %}
+</div>
+{% include "decks/_section_pager.html" with page_obj=my_past_tournaments_page %}
+{% endif %}
+
+<div class="section-head" id="open-tournaments">
+  <h2>Tornei aperti alle iscrizioni</h2>
+</div>
+
+<div class="stack-gap bounded-list mb-4">
+  {% for tournament in open_tournaments %}
+    {% include "tournaments/_tournament_card.html" with tournament=tournament %}
+  {% empty %}
+    <div class="glass-card">Nessun torneo aperto alle iscrizioni.</div>
+  {% endfor %}
+</div>
+{% include "decks/_section_pager.html" with page_obj=open_tournaments_page %}
+
+<div class="section-head" id="past-tournaments">
+  <h2>Tornei passati</h2>
+</div>
+
+<div class="stack-gap bounded-list mb-4">
+  {% for tournament in past_tournaments %}
+    {% include "tournaments/_tournament_card.html" with tournament=tournament %}
+  {% empty %}
+    <div class="glass-card">Nessun torneo concluso.</div>
+  {% endfor %}
+</div>
+{% include "decks/_section_pager.html" with page_obj=past_tournaments_page %}
+
+<div class="section-head" id="open-duels">
+  <h2>Sfide 1v1 aperte</h2>
+  {% if user.is_authenticated %}
+    <a class="btn btn-gold btn-sm" href="{% url 'tournaments:duel_create' %}">Pubblica sfida</a>
+  {% endif %}
+</div>
+
+<div class="stack-gap bounded-list mb-4">
+  {% for duel in open_duels %}
+    <article class="glass-card deck-row">
+      <div class="deck-row-top">
+        <div>
+          <h3 class="h5 mb-1">{{ duel.title }}</h3>
+          <div class="small text-muted">@{{ duel.created_by.username }} — {{ duel.registrations.count }}/2 iscritti</div>
+        </div>
+        <a class="btn btn-outline-light btn-sm" href="{% url 'tournaments:tournament_detail' duel.pk %}">Apri</a>
+      </div>
+    </article>
+  {% empty %}
+    <div class="glass-card">Nessuna sfida aperta.</div>
+  {% endfor %}
+</div>
+{% include "decks/_section_pager.html" with page_obj=open_duels_page %}
+
+{% if user.is_authenticated and my_duels %}
+  <div class="section-head" id="my-duels">
+    <h2>Le tue sfide</h2>
+  </div>
+  <div class="stack-gap bounded-list">
+    {% for duel in my_duels %}
+      <article class="glass-card deck-row">
+        <div class="deck-row-top">
+          <div>
+            <h3 class="h6 mb-1">{{ duel.title }}</h3>
+            <div class="small text-muted">{{ duel.get_status_display }}{% if duel.winner %} — Vince @{{ duel.winner.username }}{% endif %}</div>
+          </div>
+          <a class="btn btn-outline-light btn-sm" href="{% url 'tournaments:tournament_detail' duel.pk %}">Apri</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  {% include "decks/_section_pager.html" with page_obj=my_duels_page %}
+{% endif %}
+{% endblock %}

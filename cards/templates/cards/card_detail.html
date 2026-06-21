@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ card.name }} | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">Dettaglio carta</span>
+  <h1 class="display-6 fw-bold mt-2">{{ card.name }}</h1>
+  <p class="text-muted mb-0">{{ card.class_label }} - {{ card.get_card_type_display }} - {{ card.set_label }}</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="glass-card">
+      <img src="{{ card.art_url }}" alt="{{ card.name }}" class="card-art-lg mb-3">
+      <div class="d-flex flex-wrap gap-2">
+        <span class="pill-inline">Costo {{ card.cost|default:"-" }}</span>
+        <span class="pill-inline">Attacco {{ card.attack|default:"-" }}</span>
+        <span class="pill-inline">Salute {{ card.health|default:"-" }}</span>
+        <span class="pill-inline">Rarita {{ card.rarity|default:"-" }}</span>
+        <span class="pill-inline">{{ card.set_label }}</span>
+        {% if card.is_standard_legal %}
+          <span class="pill-inline">Standard</span>
+        {% elif card.is_wild_legal %}
+          <span class="pill-inline">Wild</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="glass-card mb-4">
+      <h2 class="h4">Testo carta</h2>
+      <p class="text-muted mb-0">{{ card.text|default:"Nessun testo disponibile." }}</p>
+      {% if card.flavor %}
+        <hr class="soft-rule">
+        <p class="small text-muted mb-0"><em>{{ card.flavor }}</em></p>
+      {% endif %}
+    </div>
+
+    <div class="section-head">
+      <h2>Mazzi che la usano</h2>
+      <a href="{% url 'cards:card_list' %}">Torna alla libreria</a>
+    </div>
+    <div class="stack-gap">
+      {% for deck in related_decks %}
+        <article class="glass-card deck-row">
+          <div class="deck-row-top">
+            <div>
+              <h3 class="h6 mb-1">{{ deck.title }}</h3>
+              <div class="small text-muted">{{ deck.get_hero_class_display }} - @{{ deck.owner.username }}</div>
+            </div>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'decks:deck_detail' deck.pk %}">Apri</a>
+          </div>
+        </article>
+      {% empty %}
+      <div class="glass-card">Nessun mazzo la usa ancora.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

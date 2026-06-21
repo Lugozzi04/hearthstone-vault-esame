@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Carte | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">Database carte</span>
+  <h1 class="display-6 fw-bold mt-2">Sfoglia le carte importate da HearthstoneJSON.</h1>
+  <p class="text-muted mb-0">Puoi filtrare per nome, classe, tipo, costo preciso e formato. Standard è il valore predefinito.</p>
+</section>
+{% endblock %}
+
+{% block content %}
+<form method="get" class="glass-card form-shell mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label">{{ filter_form.q.label }}</label>
+      {{ filter_form.q }}
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">{{ filter_form.card_class.label }}</label>
+      {{ filter_form.card_class }}
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">{{ filter_form.card_type.label }}</label>
+      {{ filter_form.card_type }}
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">{{ filter_form.cost.label }}</label>
+      {{ filter_form.cost }}
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">{{ filter_form.deck_format.label }}</label>
+      {{ filter_form.deck_format }}
+    </div>
+  </div>
+  <div class="mt-3 d-flex flex-wrap gap-2">
+    <button type="submit" class="btn btn-gold">Filtra</button>
+  </div>
+</form>
+
+<div class="row g-4">
+  {% for card in cards %}
+  <div class="col-md-6 col-xl-4">
+    <article class="glass-card h-100 card-grid-item">
+      <a href="{% url 'cards:card_detail' card.card_id %}" class="text-decoration-none">
+        <img src="{{ card.art_url }}" alt="{{ card.name }}" class="card-art mb-3">
+      </a>
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <h2 class="h5 mb-1">{{ card.name }}</h2>
+          <div class="small text-muted">{{ card.class_label }} - {{ card.get_card_type_display }}</div>
+        </div>
+        <span class="tier-chip">{{ card.cost|default:"-" }}</span>
+      </div>
+      <p class="small text-muted mt-3 mb-3">{{ card.text|default:"Nessun testo disponibile." }}</p>
+      <div class="small text-muted d-flex flex-wrap gap-2">
+        <span class="pill-inline">Rarity: {{ card.rarity|default:"-" }}</span>
+        <span class="pill-inline">Set: {{ card.set_label }}</span>
+        {% if card.is_standard_legal %}
+          <span class="pill-inline">Standard</span>
+        {% elif card.is_wild_legal %}
+          <span class="pill-inline">Wild</span>
+        {% endif %}
+      </div>
+      <div class="mt-3 d-flex justify-content-between align-items-end gap-3">
+        <a class="btn btn-outline-light btn-sm" href="{% url 'cards:card_detail' card.card_id %}">Dettagli</a>
+      </div>
+    </article>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="glass-card">Nessuna carta trovata.</div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4">
+  <ul class="pagination pagination-dark justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Precedente</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Pagina {{ page_obj.number }} di {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% if page_query %}{{ page_query }}&{% endif %}page={{ page_obj.next_page_number }}">Successiva</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,319 @@
+/* === Hearthstone Vault — Dark Theme ===
+   Layout/griglie → Bootstrap CDN
+   Questo file: solo tema Hearthstone (colori, carte, decklist) */
+
+:root {
+  --bg: #07111d;
+  --bg-alt: #0b1828;
+  --panel: #132033;
+  --panel-strong: #17263a;
+  --border: #28384d;
+  --text: #ffffff;
+  --muted: #e5e7eb;
+  --gold: #d7a94b;
+  --gold-strong: #f1c96d;
+  --blue: #4da3ff;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  background: #07111d;
+}
+
+a { color: var(--gold-strong); }
+a:hover { color: #ffe8af; }
+
+/* ---- Bootstrap dark-theme overrides ---- */
+.text-muted { color: var(--muted) !important; }
+
+/* ---- Navbar ---- */
+.site-nav {
+  background: #08111d;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-mark {
+  font-family: "Cinzel", serif;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+/* ---- Buttons ---- */
+.btn-gold {
+  background: var(--gold-strong);
+  border: 0;
+  color: #201400;
+  font-weight: 700;
+}
+.btn-gold:hover { background: #e6b94f; }
+
+/* ---- Utility ---- */
+.eyebrow {
+  display: inline-flex;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.72rem;
+  color: var(--gold-strong);
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.section-head h2, .section-head h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.section-head a:not(.btn) {
+  color: var(--gold-strong);
+  font-weight: 600;
+}
+.tier-chip, .pill-inline {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  background: #15253a;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+/* ---- Panel theme ---- */
+.hero-panel, .glass-card, .stat-card, .mini-meta-card, .footer-shell {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+.hero-panel { border-radius: 12px; padding: 2rem; }
+.glass-card, .mini-meta-card, .stat-card { border-radius: 12px; padding: 1.25rem; }
+.stat-card { background: var(--panel-strong); }
+.stat-value { font-size: 2rem; font-weight: 700; line-height: 1; }
+.stat-label { color: var(--muted); margin-top: 0.35rem; font-size: 0.92rem; }
+
+/* ---- Card art & preview ---- */
+.card-art, .card-art-lg, .mini-art {
+  border-radius: 10px;
+  object-fit: cover;
+  aspect-ratio: 1 / 1.45;
+  border: 1px solid #2b3950;
+}
+.card-art, .mini-art { width: 100%; }
+.card-art-lg { width: 100%; }
+
+.card-preview {
+  position: fixed; z-index: 2000; display: none; pointer-events: none;
+}
+.card-preview.is-visible { display: block; }
+.card-preview img {
+  width: 220px; max-width: 32vw;
+  border: 1px solid var(--gold); border-radius: 10px;
+  background: #0b1828;
+}
+
+/* ---- Avatars ---- */
+.avatar-xl, .avatar-sm {
+  object-fit: cover; border: 1px solid #2b3950; background: #15253a;
+}
+.avatar-xl { width: 104px; height: 104px; border-radius: 10px; }
+.avatar-sm { width: 44px; height: 44px; border-radius: 8px; }
+.avatar-fallback {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; color: var(--gold-strong);
+}
+
+/* ---- Tier badges ---- */
+.tier-S, .tier-s { background: #4da3ff; }
+.tier-A, .tier-a { background: #4da3ff; }
+.tier-B, .tier-b { background: #4fb36d; }
+.tier-C, .tier-c { background: #8d98a8; }
+.tier-D, .tier-d { background: #cc5d5d; }
+
+/* ---- Mana curve ---- */
+.curve-list { display: grid; gap: 0.65rem; }
+.curve-row { display: grid; grid-template-columns: 2rem 1fr auto; gap: 0.75rem; align-items: center; }
+.curve-bar {
+  height: 0.5rem; background: #1a2a3d; border-radius: 999px; overflow: hidden;
+}
+.curve-bar span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
+
+/* ---- Decklist ---- */
+.decklist-shell { display: grid; gap: 0.75rem; }
+.decklist-detail-shell .decklist-shell { max-width: 560px; }
+.deck-tabs { display: flex; gap: 0.5rem; }
+.deck-tab {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.5rem; height: 2.5rem;
+  border: 1px solid var(--border); background: #17263a;
+  color: var(--text); font-weight: 800;
+}
+.deck-tab.is-active { border: 2px solid var(--gold); color: var(--gold-strong); }
+.deck-tab.is-banned { border-color: var(--gold-strong); color: var(--gold-strong); }
+.deck-tab.is-banned:hover { color: #fff; }
+
+.hs-decklist.is-banned { opacity: 0.55; }
+.hs-decklist.is-banned:hover { opacity: 1; }
+.hs-decklist.is-active { display: block; }
+
+.decklist-copy {
+  width: 100%; border: 0; background: #263145;
+  color: #fff; font-weight: 700; padding: 0.6rem;
+}
+
+.decklist-row {
+  display: grid; grid-template-columns: 2.4rem 1fr 2.5rem;
+  align-items: center; gap: 0.6rem; min-height: 2.15rem;
+  padding: 0.25rem 0.6rem; background: #121c2c; color: #fff;
+}
+.decklist-row:nth-child(even) { background: #202c3d; }
+
+.mana-gem {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.8rem; height: 1.8rem; background: #738296;
+  color: #fff; font-weight: 700;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.decklist-card-name {
+  display: inline-flex; align-items: center; min-width: 0; max-width: 100%;
+  padding: 0.18rem 0.5rem 0.18rem 0.75rem;
+  border: 1px solid #8d98a8; border-radius: 4px;
+  background: #0b1828; color: #fff; text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.decklist-card-name::before {
+  content: ""; position: absolute; left: 0.25rem; top: 0.25rem; bottom: 0.25rem;
+  width: 0.18rem; background: #8d98a8;
+}
+.rarity-common .decklist-card-name, .rarity-free .decklist-card-name { border-color: #8d98a8; }
+.rarity-common .decklist-card-name::before, .rarity-free .decklist-card-name::before { background: #8d98a8; }
+.rarity-rare .decklist-card-name { border-color: #4da3ff; color: #9dccff; }
+.rarity-rare .decklist-card-name::before { background: #4da3ff; }
+.rarity-epic .decklist-card-name { border-color: #d85cff; color: #eca2ff; }
+.rarity-epic .decklist-card-name::before { background: #d85cff; }
+.rarity-legendary .decklist-card-name { border-color: #f5b642; color: #ffd989; }
+.rarity-legendary .decklist-card-name::before { background: #f5b642; }
+
+/* ---- Form dark overrides ---- */
+.form-shell .form-control, .form-shell .form-select,
+.form-shell textarea, .form-shell input[type="text"],
+.form-shell input[type="password"], .form-shell input[type="email"],
+.form-shell input[type="number"] {
+  background: #132033; border: 1px solid var(--border); color: var(--text);
+}
+.form-shell .form-control:focus, .form-shell .form-select:focus,
+.form-shell textarea:focus, .form-shell input:focus {
+  border-color: var(--gold); outline: 2px solid var(--gold); outline-offset: 1px; box-shadow: none;
+}
+.deck-code-box {
+  min-height: 7rem; resize: vertical;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  background: #132033; color: var(--text);
+}
+
+/* ---- Bracket & match ---- */
+.bracket-controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.bracket-controls .btn:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.bracket-page {
+  overflow-x: auto;
+  display: flex;
+  gap: 1.5rem;
+  padding-bottom: 0.5rem;
+  scroll-behavior: smooth;
+}
+.bracket-page::-webkit-scrollbar {
+  height: 6px;
+}
+.bracket-page::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+.bracket-round {
+  min-width: 280px;
+  max-width: 320px;
+  flex-shrink: 0;
+}
+.bracket-round-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.bracket-round-title h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.bracket-round-title span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.bracket-match {
+  border: 1px solid var(--border);
+  background: var(--panel-strong);
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+.bracket-match:last-child {
+  margin-bottom: 0;
+}
+.bracket-match.is-bye {
+  opacity: 0.6;
+}
+.bracket-bye {
+  color: var(--muted);
+  font-style: italic;
+}
+.stack-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.bracket-player {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.75rem; align-items: center;
+  padding: 0.45rem 0.6rem; background: #17263a; border: 1px solid var(--border);
+}
+.bracket-player.is-winner { color: #fff; border-left: 3px solid var(--gold); }
+
+.chat-message {
+  border: 1px solid var(--border); background: #17263a;
+  padding: 0.75rem; border-radius: 8px;
+}
+.chat-image { max-width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+
+/* ---- Footer ---- */
+.footer-shell {
+  display: flex; justify-content: space-between; align-items: center;
+  border-radius: 18px; padding: 1rem 1.25rem;
+}
+.footer-title { font-family: "Cinzel", serif; font-size: 1.05rem; }
+
+/* ---- Pagination dark ---- */
+.pagination .page-link {
+  background: #15253a; border-color: var(--border); color: var(--text);
+}
+.pagination .page-link:hover { background: #1a2d45; color: #fff; }
+
+/* ---- Responsive ---- */
+@media (max-width: 991px) {
+  .hero-panel { padding: 1.5rem; }
+  .footer-shell { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+}
+@media (max-width: 575px) {
+  .section-head, .deck-row-top { flex-direction: column; align-items: flex-start; }
+}

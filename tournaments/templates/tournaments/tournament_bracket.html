@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Bracket | {{ tournament.title }}{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <div class="deck-row-top">
+    <div>
+      <span class="eyebrow">Bracket torneo</span>
+      <h1 class="display-6 fw-bold mt-2">{{ tournament.title }}</h1>
+      <p class="text-muted mb-0">
+        {{ tournament.get_status_display }} - {{ tournament.registrations.count }}/{{ tournament.max_players }} iscritti - {{ match_count }} match
+      </p>
+      {% if current_round %}
+        <p class="text-muted mb-0">Round in corso: {{ current_round }}</p>
+      {% endif %}
+    </div>
+    <a class="btn btn-outline-light btn-sm" href="{% url 'tournaments:tournament_detail' tournament.pk %}">Torna al torneo</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if round_sections %}
+  <div class="bracket-page" data-bracket-track>
+      {% for section in round_sections %}
+        <section class="glass-card bracket-round bracket-round-full">
+          <div class="bracket-round-title">
+            <h2>Round {{ section.round }}</h2>
+            <span>{{ section.matches|length }} match</span>
+          </div>
+
+          <div class="stack-gap">
+            {% for match in section.matches %}
+              <article class="bracket-match {% if not match.player2 %}is-bye{% endif %}">
+                <div class="small text-muted mb-2">
+                  Match {{ match.match_number }} - {{ match.get_status_display }}
+                </div>
+
+                <div class="bracket-player {% if match.winner_id == match.player1_id %}is-winner{% endif %}">
+                  <span>{{ match.player1.battle_tag|default:"Da definire" }}</span>
+                  <strong>{{ match.player1_score }}</strong>
+                </div>
+                <div class="bracket-player {% if not match.player2 %}bracket-bye{% endif %} {% if match.winner_id == match.player2_id %}is-winner{% endif %}">
+                  <span>{{ match.player2.battle_tag|default:"BYE" }}</span>
+                  <strong>{{ match.player2_score }}</strong>
+                </div>
+
+                {% if match.winner %}
+                  <div class="small text-muted mt-2">Vincitore: {{ match.winner.battle_tag }}</div>
+                {% elif match.is_playable %}
+                  <div class="small text-muted mt-2">Da giocare</div>
+                {% endif %}
+
+                {% if user.is_authenticated and match.is_playable %}
+                  <a class="btn btn-outline-light btn-sm mt-3" href="{% url 'tournaments:tournament_match_detail' match.pk %}">Apri match</a>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+  </div>
+{% else %}
+  <div class="glass-card">
+    Il bracket non e ancora stato generato.
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}{% endblock %}

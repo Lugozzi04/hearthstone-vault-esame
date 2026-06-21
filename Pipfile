@@ -1,0 +1,14 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+django = ">=5.2, <6.0"
+hearthstone = ">=9.20.2"
+pillow = ">=10"
+
+[dev-packages]
+
+[requires]
+python_version = "3.12"

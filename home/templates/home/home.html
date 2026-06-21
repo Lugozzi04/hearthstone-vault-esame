@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="eyebrow">Hearthstone deck archive</span>
+      <h1 class="display-5 fw-bold mt-2">Crea mazzi, sfoglia carte e segui il meta</h1>
+      <p class="lead text-muted mt-3">
+        Catalogo completo da HearthstoneJSON, tier list e tornei competitivi.
+      </p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-gold" href="{% url 'decks:deck_gallery' %}">Vai alla galleria</a>
+        <a class="btn btn-outline-light" href="{% url 'cards:card_list' %}">Esplora le carte</a>
+        {% if user.is_authenticated %}
+          <a class="btn btn-soft" href="{% url 'decks:deck_create' %}">Pubblica</a>
+        {% else %}
+          <a class="btn btn-soft" href="{% url 'home:register' %}">Crea un account</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-value">{{ standard_count }}</div>
+          <div class="stat-label">Carte Standard</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ deck_count }}</div>
+          <div class="stat-label">Mazzi creati</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ wild_count }}</div>
+          <div class="stat-label">Carte Wild</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ card_count }}</div>
+          <div class="stat-label">Carte nel DB</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated %}
+  {% if last_user_deck or last_user_like or last_user_comment %}
+    <section class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Le tue attività recenti</h2>
+      </div>
+      <div class="row g-3">
+        {% if last_user_deck %}
+          <div class="col-lg-4">
+            <article class="glass-card h-100 deck-row">
+              <div class="deck-row-top">
+                <div>
+                  <h3 class="h5 mb-1">Ultimo mazzo pubblicato</h3>
+                  <div class="small text-muted">{{ last_user_deck.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+                <span class="tier-chip">{{ last_user_deck.total_cards }} carte</span>
+              </div>
+              <p class="small text-muted mt-3 mb-2">{{ last_user_deck.title }}</p>
+              <div class="small text-muted">
+                {{ last_user_deck.get_hero_class_display }} - {{ last_user_deck.get_format_display }}
+              </div>
+              <div class="mt-3">
+                <a class="btn btn-outline-light btn-sm" href="{% url 'decks:deck_detail' last_user_deck.pk %}">Apri mazzo</a>
+              </div>
+            </article>
+          </div>
+        {% endif %}
+
+        {% if last_user_like %}
+          <div class="col-lg-4">
+            <article class="glass-card h-100 deck-row">
+              <div class="deck-row-top">
+                <div>
+                  <h3 class="h5 mb-1">Ultimo like lasciato</h3>
+                  <div class="small text-muted">{{ last_user_like.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+                <span class="tier-chip">Like</span>
+              </div>
+              <p class="small text-muted mt-3 mb-2">
+                Su <a href="{% url 'decks:deck_detail' last_user_like.deck.pk %}">{{ last_user_like.deck.title }}</a>
+              </p>
+              <div class="small text-muted">
+                {{ last_user_like.deck.get_hero_class_display }} - {{ last_user_like.deck.get_format_display }}
+              </div>
+              <div class="mt-3">
+                <a class="btn btn-outline-light btn-sm" href="{% url 'decks:deck_detail' last_user_like.deck.pk %}">Apri mazzo</a>
+              </div>
+            </article>
+          </div>
+        {% endif %}
+
+        {% if last_user_comment %}
+          <div class="col-lg-4">
+            <article class="glass-card h-100 deck-row">
+              <div class="deck-row-top">
+                <div>
+                  <h3 class="h5 mb-1">Ultimo commento</h3>
+                  <div class="small text-muted">{{ last_user_comment.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+                <span class="tier-chip">Commento</span>
+              </div>
+              <p class="small text-muted mt-3 mb-2">
+                Su <a href="{% url 'decks:deck_detail' last_user_comment.deck.pk %}">{{ last_user_comment.deck.title }}</a>
+              </p>
+              <p class="small mb-0">{{ last_user_comment.body|truncatechars:120 }}</p>
+              <div class="mt-3">
+                <a class="btn btn-outline-light btn-sm" href="{% url 'decks:deck_detail' last_user_comment.deck.pk %}">Apri mazzo</a>
+              </div>
+            </article>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="section-head">
+      <h2>Ultimi mazzi aggiunti</h2>
+      <a href="{% url 'decks:deck_gallery' %}">Apri galleria</a>
+    </div>
+    <div class="stack-gap">
+      {% for deck in featured_decks %}
+      <article class="glass-card deck-row">
+        <div class="deck-row-top">
+          <div>
+            <h3 class="h5 mb-1">{{ deck.title }}</h3>
+            <div class="text-muted small">
+              {{ deck.get_hero_class_display }} - {{ deck.get_format_display }} - @{{ deck.owner.username }}
+            </div>
+          </div>
+          <span class="tier-chip">{{ deck.total_cards }} carte</span>
+        </div>
+        <p class="text-muted small mt-2 mb-0">{{ deck.description|default:"Nessuna descrizione." }}</p>
+        <div class="mt-3">
+          <a class="btn btn-outline-light btn-sm" href="{% url 'decks:deck_detail' deck.pk %}">Apri mazzo</a>
+        </div>
+      </article>
+      {% empty %}
+      <div class="glass-card">Nessun mazzo ancora.</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="section-head">
+      <h2>Meta in evidenza</h2>
+      <a href="{% url 'meta:meta_tier_list' %}">Vedi tutto</a>
+    </div>
+    <div class="stack-gap">
+      {% for entry in featured_meta %}
+      <article class="glass-card meta-row">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <div>
+            <span class="tier-badge tier-{{ entry.tier|lower }}">{{ entry.tier }}</span>
+            <h3 class="h6 mt-3 mb-1">{{ entry.title }}</h3>
+            <div class="small text-muted">
+              {% if entry.hero_class %}{{ entry.get_hero_class_display }} - {% endif %}
+              {% if entry.deck %}
+                <a href="{% url 'decks:deck_detail' entry.deck.pk %}">Mazzo collegato</a>
+              {% elif entry.effective_deck_code %}
+                Lista esterna
+              {% else %}
+                Entry manuale
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <p class="small text-muted mt-3 mb-0">{{ entry.notes|default:"Nessuna nota." }}</p>
+      </article>
+      {% empty %}
+      <div class="glass-card">La tier list e ancora vuota.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

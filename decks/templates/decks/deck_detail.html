@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}{{ object.title }} | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <span class="eyebrow">Dettaglio mazzo</span>
+      <h1 class="display-6 fw-bold mt-2">{{ object.title }}</h1>
+      <p class="text-muted mb-0">{{ object.get_hero_class_display }} - {{ object.get_format_display }} - @{{ object.owner.username }}</p>
+    </div>
+    {% if can_delete_deck %}
+      <form method="post" action="{% url 'decks:deck_delete' object.pk %}">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="btn btn-outline-danger"
+          onclick="return confirm('Eliminare questo mazzo?');"
+        >
+          Elimina mazzo
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Statistiche</h2>
+      </div>
+      <div class="stat-grid stat-grid-tight">
+        <div class="stat-card">
+          <div class="stat-value">{{ object.total_cards }}</div>
+          <div class="stat-label">Carte totali</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ object.unique_cards }}</div>
+          <div class="stat-label">Carte uniche</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ object.average_cost }}</div>
+          <div class="stat-label">Costo medio</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ object.get_format_display }}</div>
+          <div class="stat-label">Formato</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Deck code</h2>
+      </div>
+      <textarea id="deckCodeBox" class="form-control deck-code-box" rows="4" readonly>{{ deck_code }}</textarea>
+      <div class="mt-3 d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-gold btn-sm" id="copyDeckCode">Copia codice</button>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="section-head">
+        <h2>Mana curve</h2>
+      </div>
+      <div class="curve-list">
+        {% for slot, count in curve_items %}
+          <div class="curve-row">
+            <span>{{ slot }}</span>
+            <div class="curve-bar"><span style="width: {{ count|add:1 }}rem"></span></div>
+            <strong>{{ count }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Descrizione</h2>
+      </div>
+      <p class="text-muted mb-0">{{ object.description|default:"Nessuna descrizione." }}</p>
+    </div>
+
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Community</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="pill-inline">{{ like_count }} like</span>
+          <span class="pill-inline">{{ comment_count }} commenti</span>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'decks:deck_like' object.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-soft btn-sm">
+              {% if user_has_liked %}Rimuovi like{% else %}Metti like{% endif %}
+            </button>
+          </form>
+          <span class="small text-muted">Puoi lasciare un commento sotto.</span>
+        {% else %}
+          <span class="small text-muted">Accedi per lasciare un like o un commento.</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="glass-card mb-4">
+      <div class="section-head">
+        <h2>Scrivi un commento</h2>
+      </div>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'decks:deck_comment' object.pk %}" class="form-shell p-0">
+          {% csrf_token %}
+          {% include "_form_fields.html" with form=comment_form %}
+          <button type="submit" class="btn btn-gold btn-sm">Invia commento</button>
+        </form>
+      {% else %}
+        <p class="text-muted mb-0">Serve un account per commentare i mazzi.</p>
+      {% endif %}
+    </div>
+
+    <div class="section-head" id="comments">
+      <h2>Commenti</h2>
+    </div>
+    <div class="stack-gap bounded-list mb-4">
+      {% for comment in comments %}
+        <article class="glass-card deck-row">
+          <div class="deck-row-top align-items-center">
+            <a href="{% url 'profiles:profile_public' comment.author.username %}" class="text-decoration-none">
+              <div class="d-flex align-items-center gap-3">
+                {% if comment.author.profile.avatar %}
+                  <img src="{{ comment.author.profile.avatar.url }}" alt="{{ comment.author.username }}" class="avatar-sm">
+                {% else %}
+                  <div class="avatar-sm avatar-fallback">{{ comment.author.username|slice:":1"|upper }}</div>
+                {% endif %}
+                <div>
+                  <h3 class="h6 mb-1">@{{ comment.author.username }}</h3>
+                  <div class="small text-muted">{{ comment.created_at|date:"d/m/Y H:i" }}</div>
+                </div>
+              </div>
+            </a>
+          </div>
+          <p class="mb-0 mt-3">{{ comment.body|linebreaksbr }}</p>
+        </article>
+      {% empty %}
+        <div class="glass-card">Nessun commento ancora.</div>
+      {% endfor %}
+    </div>
+    {% include "decks/_section_pager.html" with page_obj=comments_page %}
+
+    <div class="section-head">
+      <h2>Lista carte</h2>
+    </div>
+
+    <div class="decklist-detail-shell">
+      {% include "decks/_decklist_panel.html" with decklists=decklists %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const copyButton = document.getElementById("copyDeckCode");
+  const deckCodeBox = document.getElementById("deckCodeBox");
+  if (copyButton && deckCodeBox) {
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(deckCodeBox.value);
+        const previous = copyButton.textContent;
+        copyButton.textContent = "Copiato";
+        window.setTimeout(() => {
+          copyButton.textContent = previous;
+        }, 1200);
+      } catch (error) {
+        copyButton.textContent = "Copia manualmente";
+      }
+    });
+  }
+</script>
+{% endblock %}

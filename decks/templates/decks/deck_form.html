@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Pubblica | Hearthstone Vault{% endblock %}
+
+{% block hero %}
+<section class="hero-panel">
+  <span class="eyebrow">Pubblica</span>
+  <h1 class="display-6 fw-bold mt-2">Pubblica un mazzo con il suo deck code.</h1>
+  <p class="text-muted mb-0">
+    Inserisci nome, descrizione e codice deck. La classe e il formato vengono letti automaticamente dal codice.
+  </p>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="narrow-shell">
+  <form method="post" class="glass-card form-shell">
+    {% csrf_token %}
+    <div class="section-head">
+      <h2 class="mb-0">Dati del mazzo</h2>
+      <span class="nav-pill">Deck code obbligatorio</span>
+    </div>
+    <p class="small text-muted">
+      Il codice viene verificato prima della pubblicazione. Se il mazzo contiene almeno una carta wild-only,
+      il formato viene impostato su Wild, altrimenti su Standard.
+    </p>
+    {% include "_form_fields.html" %}
+    <button type="submit" class="btn btn-gold">Pubblica mazzo</button>
+  </form>
+</div>
+{% endblock %}

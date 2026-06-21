@@ -1,0 +1,26 @@
+<article class="glass-card deck-row">
+  <div class="deck-row-top">
+    <div>
+      <h3 class="h5 mb-1">{{ tournament.title }}</h3>
+      <div class="small text-muted">
+        {{ tournament.get_status_display }} - {{ tournament.registrations.count }}/{{ tournament.max_players }} iscritti - Best of {{ tournament.best_of }}
+      </div>
+      {% if tournament.scheduled_at %}
+        <div class="small text-muted">In programma: {{ tournament.scheduled_at|date:"d/m/Y H:i" }}</div>
+      {% endif %}
+      {% if tournament.prize_pool %}
+        <div class="small text-muted">Montepremi: {{ tournament.prize_pool }}</div>
+      {% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2 justify-content-end">
+      <a class="btn btn-outline-light btn-sm" href="{% url 'tournaments:tournament_detail' tournament.pk %}">Apri</a>
+      {% if tournament.status != 'OPEN' %}
+      <a class="btn btn-outline-light btn-sm" href="{% url 'tournaments:tournament_bracket' tournament.pk %}">Bracket</a>
+      {% endif %}
+      {% if tournament.user_match %}
+        <a class="btn btn-gold btn-sm" href="{% url 'tournaments:tournament_match_detail' tournament.user_match.pk %}">Scontro</a>
+      {% endif %}
+    </div>
+  </div>
+  <p class="text-muted small mt-3 mb-0">{{ tournament.description|default:"Nessuna descrizione." }}</p>
+</article>

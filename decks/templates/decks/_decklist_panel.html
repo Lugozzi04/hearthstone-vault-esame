@@ -1,0 +1,50 @@
+{% if banned_deck %}
+  <span class="tier-chip mb-3">Deck {{ banned_deck }} bannato</span>
+{% endif %}
+
+{% if decklists %}
+  <div class="decklist-shell">
+    {% if decklists|length > 1 %}
+      <div class="decklist-title">Decks</div>
+      <div class="deck-tabs">
+        {% for decklist in decklists %}
+        <button
+          type="button"
+          class="deck-tab {% if forloop.first %}is-active{% endif %} {% if banned_deck == decklist.index %}is-banned{% endif %}"
+          data-deck-index="{{ decklist.index }}"
+          title="{{ decklist.class_label }}"
+        >
+          {{ decklist.index }}
+        </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% for decklist in decklists %}
+      <section
+        class="hs-decklist {% if forloop.first %}is-active{% endif %} {% if banned_deck == decklist.index %}is-banned{% endif %}"
+        data-deck-index="{{ decklist.index }}"
+        {% if not forloop.first %}hidden{% endif %}
+      >
+        <button class="decklist-copy" type="button" data-deck-code="{{ decklist.code|escapejs }}">Copia decklist</button>
+        {% for card, copies in decklist.cards %}
+          <div class="decklist-row rarity-{{ card.rarity|lower }}">
+            <span class="mana-gem">{{ card.cost|default:"-" }}</span>
+            <a
+              class="decklist-card-name"
+              href="{% url 'cards:card_detail' card.card_id %}"
+              data-card-image="{{ card.art_url }}"
+            >
+              {{ card.name }}
+            </a>
+            <strong>x{{ copies }}</strong>
+          </div>
+        {% empty %}
+          <textarea class="form-control deck-code-box" rows="4" readonly>{{ decklist.code }}</textarea>
+        {% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted mb-0">Deck non disponibili.</p>
+{% endif %}

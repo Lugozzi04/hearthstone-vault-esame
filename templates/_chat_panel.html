@@ -1,0 +1,22 @@
+<div class="glass-card form-shell">
+  <div class="section-head">
+    <h2>{{ chat_title|default:"Chat" }}</h2>
+  </div>
+  <div class="match-chat mb-3" id="{{ chat_dom_id|default:'chat' }}">
+    {% for message in messages_list %}
+      <article class="chat-message">
+        <div class="small text-muted">@{{ message.author.username }} - {{ message.created_at|date:"d/m/Y H:i" }}</div>
+        {% if message.body %}<p class="mb-2">{{ message.body|linebreaksbr }}</p>{% endif %}
+        {% if message.image %}<img src="{{ message.image.url }}" alt="Allegato" class="chat-image">{% endif %}
+      </article>
+    {% empty %}
+      <p class="text-muted mb-0">Nessun messaggio.</p>
+    {% endfor %}
+  </div>
+  {% include "decks/_section_pager.html" with page_obj=messages_page %}
+  <form method="post" enctype="multipart/form-data" action="{{ chat_action_url }}">
+    {% csrf_token %}
+    {% include "_form_fields.html" with form=message_form %}
+    <button class="btn btn-gold btn-sm" type="submit">Invia</button>
+  </form>
+</div>
