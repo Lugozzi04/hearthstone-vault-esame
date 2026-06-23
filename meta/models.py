@@ -66,10 +66,3 @@ class MetaTierEntry(models.Model):
             return []
         from decks.services import build_decklists
         return build_decklists([code])
-
-    def save(self, *args, **kwargs):
-        if self.deck and not self.title:
-            self.title = self.deck.title
-        if self.deck and not self.hero_class:
-            self.hero_class = self.deck.hero_class
-        super().save(*args, **kwargs)

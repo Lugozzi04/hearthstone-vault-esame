@@ -8,27 +8,13 @@ from django.db.models import Q
 from tournaments.models import MatchStatus
 
 
-def user_can_access_match(user, match):
-    """Chiunque sia autenticato può visualizzare un match."""
-    return user.is_authenticated
-
-
-def user_is_match_participant(user, match):
-    """Verifica se l'utente è player1 o player2 del match."""
+def user_can_manage_match(user, match):
+    """Il match è gestibile dai partecipanti e dallo staff."""
     if not user.is_authenticated:
         return False
-    participant_ids = []
-    if match.player1_id:
-        participant_ids.append(match.player1.user_id)
-    if match.player2_id:
-        participant_ids.append(match.player2.user_id)
-    return user.id in participant_ids
-
-
-def user_can_manage_match(user, match):
-    """Un match è gestibile dal partecipante O dallo staff.
-    Questo permette ai moderatori di intervenire su qualsiasi match."""
-    return user.is_staff or user_is_match_participant(user, match)
+    player1_id = match.player1.user_id if match.player1_id else None
+    player2_id = match.player2.user_id if match.player2_id else None
+    return user.is_staff or user.id in {player1_id, player2_id}
 
 
 def user_match_side(user, match):
@@ -62,6 +48,10 @@ def save_match_ban(match, user, banned_deck, target=""):
     Se l'utente è un giocatore del match, banna automaticamente
     il deck dell'avversario. Se è staff, può scegliere quale
     giocatore colpire tramite il parametro 'target'."""
+    if not match.is_playable:
+        return False, "Il match non ha entrambi i giocatori."
+    if match.status == MatchStatus.DONE or match.winner_id:
+        return False, "Il match è già concluso."
     if match_bans_complete(match):
         return False, "I ban sono già completati e non possono essere modificati."
 
@@ -79,17 +69,15 @@ def save_match_ban(match, user, banned_deck, target=""):
     if getattr(match, field_name):
         return False, "Il ban per questo player è già salvato."
 
+    registration = match.player1 if field_name == "player1_banned_deck" else match.player2
+    if banned_deck < 1 or banned_deck > len(registration.deck_codes()):
+        return False, "Il deck selezionato non esiste."
+
     setattr(match, field_name, banned_deck)
-    match.save()
+    match.save(update_fields=[field_name, "updated_at"])
     if match_bans_complete(match):
         return True, "Ban completati: entrambi i player hanno bannato un deck."
     return True, "Ban salvato. In attesa del ban dell'altro player."
-
-
-def user_can_access_duel(user, duel):
-    if not user.is_authenticated:
-        return False
-    return user.id in {duel.created_by_id, duel.opponent_id}
 
 
 def user_current_tournament_match(user, tournament):
@@ -109,12 +97,3 @@ def attach_user_matches(tournaments, user):
         for tournament in tournament_list:
             tournament.user_match = user_current_tournament_match(user, tournament)
     return tournament_list
-
-
-def save_message(form, author, **relations):
-    message = form.save(commit=False)
-    for field, value in relations.items():
-        setattr(message, field, value)
-    message.author = author
-    message.save()
-    return message

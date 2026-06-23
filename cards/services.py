@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from functools import lru_cache
 from typing import Iterable
 
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from hearthstone.deckstrings import Deck as DeckStringDeck
-from hearthstone.deckstrings import FormatType, write_deckstring
+from hearthstone.deckstrings import FormatType
 
 
 CONSTRUCTED_CARD_TYPES = frozenset(
@@ -28,14 +27,6 @@ STANDARD_SET_CODES = frozenset(
 )
 
 STANDARD_EVENT_PREFIXES = ("CATA_", "EDR_", "TLC_", "TIME_")
-
-SET_ORDER = [
-    "CORE",
-    "EMERALD_DREAM",
-    "THE_LOST_CITY",
-    "TIME_TRAVEL",
-    "CATACLYSM",
-]
 
 SET_LABELS = {
     "CORE": "Core",
@@ -78,8 +69,6 @@ CARD_CLASS_LABELS = {
 FORMAT_TO_DECKSTRING = {
     "STANDARD": FormatType.FT_STANDARD,
     "WILD": FormatType.FT_WILD,
-    "CLASSIC": FormatType.FT_CLASSIC,
-    "TWIST": FormatType.FT_TWIST,
 }
 
 DECKSTRING_TO_FORMAT = {value: key for key, value in FORMAT_TO_DECKSTRING.items()}
@@ -124,18 +113,6 @@ def display_card_class(card) -> str:
     return CARD_CLASS_LABELS.get(card_class, card_class.title())
 
 
-def card_sort_key(card) -> tuple:
-    set_code = normalize_set_code(card)
-    try:
-        set_rank = SET_ORDER.index(set_code)
-    except ValueError:
-        set_rank = len(SET_ORDER)
-    cost = getattr(card, "cost", None)
-    cost_rank = 99 if cost is None else cost
-    name = (getattr(card, "name", "") or "").lower()
-    return (set_rank, set_code, cost_rank, name)
-
-
 def is_constructed_card(card) -> bool:
     return bool(
         getattr(card, "collectible", False)
@@ -160,21 +137,6 @@ def is_wild_card(card) -> bool:
     return is_constructed_card(card)
 
 
-def is_card_legal_for_format(card, deck_format: str) -> bool:
-    deck_format = (deck_format or "").upper()
-    if deck_format == "STANDARD":
-        return is_standard_card(card)
-    if deck_format == "WILD":
-        return is_wild_card(card)
-    return is_constructed_card(card)
-
-
-def is_card_legal_for_deck(card, deck) -> bool:
-    return is_card_legal_for_class(card, deck.hero_class) and is_card_legal_for_format(
-        card, deck.format
-    )
-
-
 def is_card_legal_for_class(card, hero_class: str) -> bool:
     hero_class = (hero_class or "").upper()
     if not hero_class:
@@ -194,25 +156,6 @@ def infer_deck_format_from_cards(cards: Iterable) -> str:
         if not is_standard_card(card):
             deck_format = "WILD"
     return deck_format
-
-
-def recalculate_deck_format(deck) -> str:
-    from decks.models import Deck
-
-    cards = [entry.card for entry in deck.entries.select_related("card").all()]
-    deck_format = infer_deck_format_from_cards(cards)
-    Deck.objects.filter(pk=deck.pk).update(format=deck_format)
-    deck.format = deck_format
-    return deck_format
-
-
-def legal_cards_for_class_q(hero_class: str):
-    hero_class = (hero_class or "").upper()
-    return (
-        Q(card_class=hero_class)
-        | Q(card_class="NEUTRAL", classes_text="")
-        | Q(classes_text__contains=f",{hero_class},")
-    )
 
 
 def format_to_deckstring_format(deck_format: str) -> FormatType:
@@ -265,13 +208,6 @@ def hero_dbf_id_for_class(hero_class: str) -> int:
                 break
             return hero.dbf_id
     raise ValidationError(f"Impossibile trovare l'eroe base per {hero_class}.")
-
-
-def hero_card_for_class(hero_class: str):
-    from cards.models import Card
-
-    dbf_id = hero_dbf_id_for_class(hero_class)
-    return Card.objects.get(dbf_id=dbf_id)
 
 
 def deck_to_deckstring(deck) -> str:

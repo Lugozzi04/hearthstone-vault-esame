@@ -12,6 +12,7 @@
 # impedisce duplicati nello stesso slot del bracket.
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -28,7 +29,6 @@ class TournamentStatus(models.TextChoices):
 
 class MatchStatus(models.TextChoices):
     PENDING = "PENDING", "Da giocare"
-    REPORTED = "REPORTED", "Risultato segnalato"
     DONE = "DONE", "Concluso"
 
 
@@ -53,7 +53,6 @@ class Tournament(models.Model):
         default=TournamentType.TOURNAMENT,
     )
     max_players = models.PositiveSmallIntegerField(default=8)
-    best_of = models.PositiveSmallIntegerField(default=3)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,   # mantiene il torneo anche se l'utente viene eliminato
@@ -76,6 +75,15 @@ class Tournament(models.Model):
     def __str__(self):
         return self.title
 
+    def clean(self):
+        errors = {}
+        if self.max_players is not None and self.max_players < 2:
+            errors["max_players"] = "Servono almeno 2 giocatori."
+        if self.is_duel and self.max_players != 2:
+            errors["max_players"] = "Un duello deve avere esattamente 2 giocatori."
+        if errors:
+            raise ValidationError(errors)
+
     @property
     def can_register(self):
         """Iscrizioni possibili solo se OPEN e con posti liberi."""
@@ -85,26 +93,9 @@ class Tournament(models.Model):
     def is_duel(self):
         return self.tournament_type == TournamentType.DUEL
 
-    def save(self, *args, **kwargs):
-        was_open = self.pk is None or Tournament.objects.filter(
-            pk=self.pk, status=TournamentStatus.OPEN
-        ).exists()
-        super().save(*args, **kwargs)
-        # Genera il bracket automaticamente quando il torneo passa da OPEN a ONGOING
-        if was_open and self.status == TournamentStatus.ONGOING and not self.is_duel:
-            self.refresh_from_db()
-            if not self.matches.exists():
-                from .services import build_initial_bracket
-                try:
-                    build_initial_bracket(self)
-                except Exception:
-                    pass  # Se fallisce, lo staff può riprovare dal DB
-
-
 class TournamentRegistration(models.Model):
     """Iscrizione di un utente a un torneo.
-    Ogni utente può iscriversi una sola volta per torneo (UniqueConstraint).
-    Fino a 3 deck code: deck_code_1 obbligatorio, 2 e 3 opzionali."""
+    Ogni utente può iscriversi una sola volta per torneo e porta 3 deck code."""
 
     tournament = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name="registrations")
     user = models.ForeignKey(
@@ -114,8 +105,8 @@ class TournamentRegistration(models.Model):
     )
     battle_tag = models.CharField(max_length=80)
     deck_code_1 = models.TextField()
-    deck_code_2 = models.TextField(blank=True)
-    deck_code_3 = models.TextField(blank=True)
+    deck_code_2 = models.TextField()
+    deck_code_3 = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -130,8 +121,8 @@ class TournamentRegistration(models.Model):
         return f"{self.battle_tag} - {self.tournament.title}"
 
     def deck_codes(self):
-        """Restituisce la lista dei deck code non vuoti (1-3 elementi)."""
-        return [c for c in [self.deck_code_1, self.deck_code_2, self.deck_code_3] if c]
+        """Restituisce i tre deck code dell'iscrizione."""
+        return [self.deck_code_1, self.deck_code_2, self.deck_code_3]
 
 
 class TournamentMatch(models.Model):
@@ -203,21 +194,12 @@ class TournamentMatch(models.Model):
 
 
 class TournamentMessage(models.Model):
-    """Messaggio nella chat di un match o torneo.
-    Può essere collegato a un match (chat di segnalazione)
-    o direttamente al torneo (chat generale)."""
+    """Messaggio nella chat privata di un match."""
 
-    tournament = models.ForeignKey(
-        Tournament,
-        on_delete=models.CASCADE,
-        related_name="tournament_messages",
-        blank=True, null=True,
-    )
     match = models.ForeignKey(
         TournamentMatch,
         on_delete=models.CASCADE,
         related_name="messages",
-        blank=True, null=True,
     )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     body = models.TextField(blank=True)
@@ -229,4 +211,4 @@ class TournamentMessage(models.Model):
         ordering = ["created_at"]
 
     def __str__(self):
-        return f"Messaggio {self.match_id or self.tournament_id} di {self.author.username}"
+        return f"Messaggio {self.match_id} di {self.author.username}"

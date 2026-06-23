@@ -1,7 +1,7 @@
 """
 Django settings for hearthstone_site project.
  - SECRET_KEY e DEBUG: caricati da variabili d'ambiente (.env)
- - auth: modello User custom (accounts.User)
+ - auth: modello User standard di Django
  - lingua italiana, fuso orario Europa/Roma
  - SQLite come database di sviluppo
  - MEDIA_ROOT per gli avatar e le immagini caricate dagli utenti
@@ -28,7 +28,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "accounts.apps.AccountsConfig",
     "home.apps.HomeConfig",
     "cards.apps.CardsConfig",
     "decks.apps.DecksConfig",
@@ -47,7 +46,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "hearthstone_site.urls"
+ROOT_URLCONF = "hearthstone_site.urls" #router principale del progetto, che include i router delle app
 
 TEMPLATES = [
     {
@@ -104,8 +103,6 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-
-AUTH_USER_MODEL = "accounts.User"
 
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"

@@ -3,7 +3,7 @@
     <div>
       <h3 class="h5 mb-1">{{ tournament.title }}</h3>
       <div class="small text-muted">
-        {{ tournament.get_status_display }} - {{ tournament.registrations.count }}/{{ tournament.max_players }} iscritti - Best of {{ tournament.best_of }}
+        {{ tournament.get_status_display }} - {{ tournament.registrations.count }}/{{ tournament.max_players }} iscritti - Best of 3
       </div>
       {% if tournament.scheduled_at %}
         <div class="small text-muted">In programma: {{ tournament.scheduled_at|date:"d/m/Y H:i" }}</div>

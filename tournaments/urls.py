@@ -11,7 +11,7 @@ from .views import (
     tournament_match_message,
     tournament_match_score,
     tournament_register,
-    tournament_winner,
+    tournament_start,
 )
 
 app_name = "tournaments"
@@ -22,7 +22,7 @@ urlpatterns = [
     path("<int:pk>/bracket/", TournamentBracketView.as_view(), name="tournament_bracket"),
     path("<int:pk>/iscriviti/", tournament_register, name="tournament_register"),
     path("<int:pk>/join/", tournament_join, name="tournament_join"),
-    path("<int:pk>/winner/", tournament_winner, name="tournament_winner"),
+    path("<int:pk>/avvia/", tournament_start, name="tournament_start"),
     path("nuovo-duello/", duel_create, name="duel_create"),
     path("match/<int:pk>/", TournamentMatchDetailView.as_view(), name="tournament_match_detail"),
     path("match/<int:pk>/score/", tournament_match_score, name="tournament_match_score"),

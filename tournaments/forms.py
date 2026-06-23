@@ -2,9 +2,9 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from home.mixins import BootstrapFormMixin
-from cards.services import parse_deckstring_to_card_data
+from decks.services import validate_deck_code_data
 
-from .models import TournamentMessage, TournamentType
+from .models import TournamentMessage
 
 
 def validate_battle_tag(value):
@@ -19,7 +19,7 @@ def validate_deck_code(value):
     if not value:
         raise ValidationError("Questo deck code è obbligatorio.")
     try:
-        parse_deckstring_to_card_data(value)
+        validate_deck_code_data(value)
     except (ValidationError, ValueError) as exc:
         raise ValidationError(" ".join(getattr(exc, "messages", [])) or str(exc))
     return value
@@ -50,30 +50,18 @@ class ThreeDeckCodesForm(BootstrapFormMixin, forms.Form):
             cleaned.get("deck_code_2"),
             cleaned.get("deck_code_3"),
         ]
-        if any(not code for code in deck_codes):
-            return cleaned
-
-        classes = []
-        for code in deck_codes:
-            try:
-                classes.append(parse_deckstring_to_card_data(code).hero_class)
-            except (ValidationError, ValueError):
-                return cleaned
-
-        if len(set(classes)) != 3:
-            raise ValidationError("I tre deck devono essere di classi diverse.")
+        classes = [
+            validate_deck_code_data(code)[0].hero_class
+            for code in deck_codes
+            if code
+        ]
+        if len(classes) != len(set(classes)):
+            raise ValidationError("I deck devono essere di classi diverse.")
         return cleaned
 
 
 class TournamentRegistrationForm(ThreeDeckCodesForm):
     pass
-
-
-class TournamentCreateForm(ThreeDeckCodesForm):
-    title = forms.CharField(label="Titolo torneo", max_length=160)
-    description = forms.CharField(label="Descrizione", widget=forms.Textarea(attrs={"rows": 3}), required=False)
-    max_players = forms.IntegerField(label="Max giocatori", min_value=2, initial=8)
-    best_of = forms.IntegerField(label="Best of", min_value=1, initial=3)
 
 
 class DuelCreateForm(ThreeDeckCodesForm):
@@ -85,22 +73,20 @@ class DuelJoinForm(ThreeDeckCodesForm):
     pass
 
 
-class TournamentWinnerForm(BootstrapFormMixin, forms.Form):
-    def __init__(self, *args, tournament=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        if tournament:
-            users = [
-                (reg.user_id, f"@{reg.user.username} ({reg.battle_tag})")
-                for reg in tournament.registrations.select_related("user")
-            ]
-            self.fields["winner"].choices = users
-
-    winner = forms.ChoiceField(label="Vincitore", choices=[])
-
-
 class MatchScoreForm(BootstrapFormMixin, forms.Form):
-    player1_score = forms.IntegerField(label="Score player 1", min_value=0, max_value=3)
-    player2_score = forms.IntegerField(label="Score player 2", min_value=0, max_value=3)
+    player1_score = forms.IntegerField(label="Score player 1", min_value=0, max_value=2)
+    player2_score = forms.IntegerField(label="Score player 2", min_value=0, max_value=2)
+
+    def clean(self):
+        cleaned = super().clean()
+        score1 = cleaned.get("player1_score")
+        score2 = cleaned.get("player2_score")
+        if score1 is None or score2 is None:
+            return cleaned
+
+        if max(score1, score2) != 2 or score1 == score2:
+            raise ValidationError("Il vincitore deve raggiungere 2 vittorie.")
+        return cleaned
 
 
 class DeckBanForm(BootstrapFormMixin, forms.Form):
@@ -110,15 +96,13 @@ class DeckBanForm(BootstrapFormMixin, forms.Form):
     )
 
 
-class MessageWithAttachmentForm(BootstrapFormMixin, forms.ModelForm):
+class TournamentMessageForm(BootstrapFormMixin, forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if not cleaned.get("body") and not cleaned.get("image"):
             raise ValidationError("Scrivi un messaggio o allega un'immagine.")
         return cleaned
 
-
-class TournamentMessageForm(MessageWithAttachmentForm):
     class Meta:
         model = TournamentMessage
         fields = ["body", "image"]

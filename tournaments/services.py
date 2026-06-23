@@ -4,15 +4,9 @@ from django.db import transaction
 from tournaments.models import MatchStatus, TournamentMatch, TournamentStatus
 
 
-def required_wins(best_of):
-    return best_of // 2 + 1
-
-
-def is_power_of_two(value):
-    return value > 1 and value & (value - 1) == 0
-
-
 def build_initial_bracket(tournament):
+    if tournament.is_duel or tournament.status != TournamentStatus.OPEN:
+        raise ValidationError("Il torneo non può essere avviato.")
     if tournament.matches.exists():
         raise ValidationError("Il bracket e gia stato generato.")
 
@@ -54,7 +48,7 @@ def create_round_matches(tournament, players, round_number):
                 match_number=match_number,
                 player1=bye_player,
                 player2=None,
-                player1_score=required_wins(tournament.best_of),
+                player1_score=2,
                 player2_score=0,
                 status=MatchStatus.DONE,
                 winner=bye_player,
@@ -64,50 +58,38 @@ def create_round_matches(tournament, players, round_number):
     TournamentMatch.objects.bulk_create(matches)
 
 
+@transaction.atomic
 def update_tournament_match_result(match, player1_score, player2_score, reporter):
-    old_winner_id = match.winner_id
+    match = (
+        TournamentMatch.objects
+        .select_for_update()
+        .select_related("tournament", "player1__user", "player2__user")
+        .get(pk=match.pk)
+    )
+    if not match.is_playable:
+        raise ValidationError("Il match non ha entrambi i giocatori.")
+    if match.status == MatchStatus.DONE:
+        raise ValidationError("Il match è già concluso.")
+    if not match.player1_banned_deck or not match.player2_banned_deck:
+        raise ValidationError("Completare prima i ban.")
+
+    if max(player1_score, player2_score) != 2 or player1_score == player2_score:
+        raise ValidationError("Il vincitore deve raggiungere 2 vittorie.")
+
     match.player1_score = player1_score
     match.player2_score = player2_score
     match.reported_by = reporter
-    wins_needed = required_wins(match.tournament.best_of)
-
-    if player1_score >= wins_needed and player1_score > player2_score:
-        match.winner = match.player1
-        match.status = MatchStatus.DONE
-    elif player2_score >= wins_needed and player2_score > player1_score:
-        match.winner = match.player2
-        match.status = MatchStatus.DONE
-    else:
-        match.winner = None
-        match.status = MatchStatus.REPORTED
-
+    match.winner = match.player1 if player1_score > player2_score else match.player2
+    match.status = MatchStatus.DONE
     match.save()
-    if match.status != MatchStatus.DONE:
-        delete_future_rounds(match.tournament, match.round_number)
-        return
 
-    # Se è un duello, aggiorna il torneo
-    if match.tournament.is_duel and match.winner:
+    if match.tournament.is_duel:
         match.tournament.winner = match.winner.user
         match.tournament.status = TournamentStatus.FINISHED
         match.tournament.save(update_fields=["winner", "status"])
-
-    if old_winner_id and old_winner_id != match.winner_id:
-        delete_future_rounds(match.tournament, match.round_number)
-    create_next_round_if_ready(match.tournament, match.round_number)
-
-
-def advance_winner(match):
-    if match.tournament.is_duel:
         return
+
     create_next_round_if_ready(match.tournament, match.round_number)
-
-
-def delete_future_rounds(tournament, round_number):
-    TournamentMatch.objects.filter(tournament=tournament, round_number__gt=round_number).delete()
-    if tournament.status == TournamentStatus.FINISHED:
-        tournament.status = TournamentStatus.ONGOING
-        tournament.save(update_fields=["status", "updated_at"])
 
 
 def create_next_round_if_ready(tournament, round_number):
@@ -128,8 +110,9 @@ def create_next_round_if_ready(tournament, round_number):
 
     winners = [match.winner for match in current_round]
     if len(winners) == 1:
+        tournament.winner = winners[0].user
         tournament.status = TournamentStatus.FINISHED
-        tournament.save(update_fields=["status", "updated_at"])
+        tournament.save(update_fields=["winner", "status", "updated_at"])
         return
 
     create_round_matches(tournament, winners, round_number + 1)

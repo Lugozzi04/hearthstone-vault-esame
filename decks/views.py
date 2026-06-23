@@ -12,11 +12,11 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, FormView, ListView
 
 from cards.models import CardClass
 from home.pagination import paginate_section
-from meta.models import MetaTierEntry
 
 from .forms import DeckCommentForm, DeckPublishForm
 from .models import Deck, DeckComment, DeckLike
@@ -101,41 +101,40 @@ class DeckCreateView(LoginRequiredMixin, FormView):
 
 
 @login_required
+@require_POST
 def deck_delete(request, pk):
     deck = get_object_or_404(Deck.objects.select_related("owner"), pk=pk)
     if deck.owner_id != request.user.id:
         raise PermissionDenied
-    if request.method == "POST":
-        deck_title = deck.title
-        MetaTierEntry.objects.filter(deck=deck).delete()
-        deck.delete()
-        messages.success(request, f"Mazzo {deck_title} eliminato.")
+    deck_title = deck.title
+    deck.delete()
+    messages.success(request, f"Mazzo {deck_title} eliminato.")
     return redirect("decks:my_decks")
 
 
 @login_required
+@require_POST
 def add_deck_comment(request, pk):
     deck = get_object_or_404(Deck, pk=pk)
-    if request.method == "POST":
-        form = DeckCommentForm(request.POST)
-        if form.is_valid():
-            DeckComment.objects.create(deck=deck, author=request.user, body=form.cleaned_data["body"].strip())
-            messages.success(request, "Commento aggiunto.")
-        else:
-            messages.error(request, "Il commento non è valido.")
+    form = DeckCommentForm(request.POST)
+    if form.is_valid():
+        DeckComment.objects.create(deck=deck, author=request.user, body=form.cleaned_data["body"].strip())
+        messages.success(request, "Commento aggiunto.")
+    else:
+        messages.error(request, "Il commento non è valido.")
     return redirect("decks:deck_detail", pk=deck.pk)
 
 
 @login_required
+@require_POST
 def toggle_deck_like(request, pk):
     deck = get_object_or_404(Deck, pk=pk)
-    if request.method == "POST":
-        like, created = DeckLike.objects.get_or_create(deck=deck, user=request.user)
-        if created:
-            messages.success(request, "Like aggiunto.")
-        else:
-            like.delete()
-            messages.info(request, "Like rimosso.")
+    like, created = DeckLike.objects.get_or_create(deck=deck, user=request.user)
+    if created:
+        messages.success(request, "Like aggiunto.")
+    else:
+        like.delete()
+        messages.info(request, "Like rimosso.")
     return redirect("decks:deck_detail", pk=deck.pk)
 
 

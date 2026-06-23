@@ -1,6 +1,6 @@
 [
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 1,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -16,7 +16,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 2,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -32,7 +32,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 3,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -48,7 +48,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 4,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -64,7 +64,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 5,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -80,7 +80,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 6,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -96,7 +96,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 7,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -112,7 +112,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 8,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -128,7 +128,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 9,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -144,7 +144,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 10,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -160,7 +160,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 11,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -176,7 +176,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 12,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -192,7 +192,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 13,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -208,7 +208,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 14,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -224,7 +224,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 15,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -240,7 +240,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 16,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -256,7 +256,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 17,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -272,7 +272,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 18,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -288,7 +288,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 19,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -304,7 +304,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 20,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -320,7 +320,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 21,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -336,7 +336,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 22,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -352,7 +352,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 23,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -368,7 +368,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 24,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -384,7 +384,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 25,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -400,7 +400,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 26,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -416,7 +416,7 @@
     }
   },
   {
-    "model": "accounts.user",
+    "model": "auth.user",
     "pk": 27,
     "fields": {
       "password": "pbkdf2_sha256$1000000$PcdWM0z9ZIup16cV8m2qyt$zp1Xlx/1AbE/XnD4EHU1S3acFzjRN5+Ck6j1yQGjQH4=",
@@ -12529,7 +12529,6 @@
       "status": "OPEN",
       "tournament_type": "DUEL",
       "max_players": 2,
-      "best_of": 5,
       "created_by": 1,
       "winner": null,
       "created_at": "2026-06-21T18:46:49.513Z",
@@ -12547,7 +12546,6 @@
       "status": "OPEN",
       "tournament_type": "TOURNAMENT",
       "max_players": 16,
-      "best_of": 3,
       "created_by": 1,
       "winner": null,
       "created_at": "2026-06-21T18:46:49.461Z",
@@ -12565,7 +12563,6 @@
       "status": "FINISHED",
       "tournament_type": "DUEL",
       "max_players": 2,
-      "best_of": 7,
       "created_by": 1,
       "winner": 17,
       "created_at": "2026-06-21T18:46:49.442Z",
@@ -12583,7 +12580,6 @@
       "status": "OPEN",
       "tournament_type": "TOURNAMENT",
       "max_players": 8,
-      "best_of": 3,
       "created_by": 1,
       "winner": null,
       "created_at": "2026-06-21T18:46:49.396Z",
@@ -12601,7 +12597,6 @@
       "status": "FINISHED",
       "tournament_type": "TOURNAMENT",
       "max_players": 4,
-      "best_of": 5,
       "created_by": 1,
       "winner": 6,
       "created_at": "2026-06-21T18:46:49.357Z",
@@ -12619,7 +12614,6 @@
       "status": "FINISHED",
       "tournament_type": "TOURNAMENT",
       "max_players": 8,
-      "best_of": 3,
       "created_by": 1,
       "winner": 5,
       "created_at": "2026-06-21T18:46:49.284Z",
@@ -12637,7 +12631,6 @@
       "status": "OPEN",
       "tournament_type": "DUEL",
       "max_players": 2,
-      "best_of": 5,
       "created_by": 1,
       "winner": null,
       "created_at": "2026-06-21T18:43:19.702Z",
@@ -12655,7 +12648,6 @@
       "status": "OPEN",
       "tournament_type": "DUEL",
       "max_players": 2,
-      "best_of": 5,
       "created_by": 1,
       "winner": null,
       "created_at": "2026-06-21T18:43:19.699Z",
@@ -12673,7 +12665,6 @@
       "status": "FINISHED",
       "tournament_type": "DUEL",
       "max_players": 2,
-      "best_of": 5,
       "created_by": 1,
       "winner": 7,
       "created_at": "2026-06-21T18:43:19.685Z",
@@ -12691,7 +12682,6 @@
       "status": "FINISHED",
       "tournament_type": "TOURNAMENT",
       "max_players": 4,
-      "best_of": 3,
       "created_by": 1,
       "winner": 17,
       "created_at": "2026-06-21T18:43:19.667Z",
@@ -12709,7 +12699,6 @@
       "status": "FINISHED",
       "tournament_type": "TOURNAMENT",
       "max_players": 8,
-      "best_of": 3,
       "created_by": 1,
       "winner": 18,
       "created_at": "2026-06-21T18:43:19.623Z",
@@ -12727,7 +12716,6 @@
       "status": "ONGOING",
       "tournament_type": "TOURNAMENT",
       "max_players": 8,
-      "best_of": 3,
       "created_by": 1,
       "winner": null,
       "created_at": "2026-06-21T18:43:19.587Z",
@@ -12745,7 +12733,6 @@
       "status": "OPEN",
       "tournament_type": "TOURNAMENT",
       "max_players": 8,
-      "best_of": 3,
       "created_by": 1,
       "winner": null,
       "created_at": "2026-06-21T18:43:19.564Z",
@@ -12772,9 +12759,9 @@
       "tournament": 1,
       "user": 3,
       "battle_tag": "giocatore_01#5887",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.571Z"
     }
   },
@@ -12785,9 +12772,9 @@
       "tournament": 1,
       "user": 5,
       "battle_tag": "giocatore_03#1470",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.573Z"
     }
   },
@@ -12837,9 +12824,9 @@
       "tournament": 2,
       "user": 6,
       "battle_tag": "giocatore_04#4139",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.597Z"
     }
   },
@@ -12863,9 +12850,9 @@
       "tournament": 2,
       "user": 9,
       "battle_tag": "giocatore_07#3809",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.602Z"
     }
   },
@@ -12889,9 +12876,9 @@
       "tournament": 2,
       "user": 13,
       "battle_tag": "giocatore_11#3199",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.608Z"
     }
   },
@@ -12954,9 +12941,9 @@
       "tournament": 3,
       "user": 10,
       "battle_tag": "giocatore_08#5978",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.637Z"
     }
   },
@@ -12967,9 +12954,9 @@
       "tournament": 3,
       "user": 12,
       "battle_tag": "giocatore_10#9555",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.639Z"
     }
   },
@@ -13006,9 +12993,9 @@
       "tournament": 3,
       "user": 18,
       "battle_tag": "giocatore_16#2444",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.651Z"
     }
   },
@@ -13019,9 +13006,9 @@
       "tournament": 4,
       "user": 6,
       "battle_tag": "giocatore_04#7429",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.669Z"
     }
   },
@@ -13032,9 +13019,9 @@
       "tournament": 4,
       "user": 9,
       "battle_tag": "giocatore_07#5550",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.670Z"
     }
   },
@@ -13045,9 +13032,9 @@
       "tournament": 4,
       "user": 13,
       "battle_tag": "giocatore_11#2202",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.672Z"
     }
   },
@@ -13058,9 +13045,9 @@
       "tournament": 4,
       "user": 17,
       "battle_tag": "giocatore_15#3122",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.673Z"
     }
   },
@@ -13097,9 +13084,9 @@
       "tournament": 6,
       "user": 3,
       "battle_tag": "giocatore_01#1721",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.701Z"
     }
   },
@@ -13110,9 +13097,9 @@
       "tournament": 7,
       "user": 5,
       "battle_tag": "giocatore_03#7559",
-      "deck_code_1": "",
-      "deck_code_2": "",
-      "deck_code_3": "",
+      "deck_code_1": "AAECAf0EBdcGwgfG+AKplQajogYMtALxD4vlAvvdA6+gBI+wBN3tBJ3rBZ2VBpnLBpD0BsaHBwAA",
+      "deck_code_2": "AAECAZICBNmiBKWtBJbrBd36BQ26AaK2AuPCAua6A8/RA9HRA6WgBLPdBO3NBdWABsKaBpe4BundBwAA",
+      "deck_code_3": "AAECAfHhBAOX7wSV7AXYmAcOKZXNA4zhA/XhA5jqA96gBJSjBIH2BJf2BMufBu7qBsSBB7exB+GxBwAA",
       "created_at": "2026-06-21T18:43:19.704Z"
     }
   },
@@ -13537,7 +13524,7 @@
     }
   },
   {
-    "model": "accounts.user_groups",
+    "model": "auth.user_groups",
     "pk": 672,
     "fields": {
       "user": 3,
@@ -13545,7 +13532,7 @@
     }
   },
   {
-    "model": "accounts.user_groups",
+    "model": "auth.user_groups",
     "pk": 673,
     "fields": {
       "user": 4,

@@ -14,13 +14,12 @@ from cards.services import (
     is_card_legal_for_class,
     is_wild_card,
     parse_deckstring_to_card_data,
-    recalculate_deck_format,
     resolve_cards_from_dbf_ids,
 )
 
 from .models import Deck, DeckCard
 
-
+#usato da tier list e tornei
 def build_decklists(deck_codes):
     decklists = []
     for index, code in enumerate(deck_codes, start=1):
@@ -35,10 +34,10 @@ def build_decklists(deck_codes):
     return decklists
 
 
-def create_deck_from_code(owner, cleaned_data):
-    deck_code = cleaned_data["deck_code"].strip()
+def validate_deck_code_data(deck_code):
+    """Valida un deck code completo e restituisce i dati utili."""
     try:
-        parsed = parse_deckstring_to_card_data(deck_code)
+        parsed = parse_deckstring_to_card_data(deck_code.strip())
     except (ValidationError, ValueError) as exc:
         raise ValidationError(" ".join(getattr(exc, "messages", [])) or str(exc))
 
@@ -55,11 +54,21 @@ def create_deck_from_code(owner, cleaned_data):
     if total_cards != 30:
         raise ValidationError(f"Il mazzo deve contenere esattamente 30 carte (ne ha {total_cards}).")
 
-    for card, _copies in cards:
+    for card, copies in cards:
         if not is_wild_card(card) or not is_card_legal_for_class(card, parsed.hero_class):
             raise ValidationError(f"La carta {card.name} non è valida per la classe del mazzo.")
+        max_copies = 1 if (card.rarity or "").upper() == "LEGENDARY" or card.elite else 2
+        if copies > max_copies:
+            raise ValidationError(f"La carta {card.name} consente al massimo {max_copies} copia/e.")
 
     deck_format = infer_deck_format_from_cards([card for card, _copies in cards])
+    return parsed, cards, deck_format
+
+
+def create_deck_from_code(owner, cleaned_data):
+    deck_code = cleaned_data["deck_code"].strip()
+    parsed, cards, deck_format = validate_deck_code_data(deck_code)
+
     with transaction.atomic():
         deck = Deck.objects.create(
             owner=owner,
@@ -72,5 +81,4 @@ def create_deck_from_code(owner, cleaned_data):
             entry = DeckCard(deck=deck, card=card, copies=copies)
             entry.full_clean()
             entry.save()
-        recalculate_deck_format(deck)
     return deck

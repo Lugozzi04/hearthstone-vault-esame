@@ -11,9 +11,9 @@
       <p class="text-muted mb-0">
         {{ tournament.get_status_display }} —
         {% if tournament.is_duel %}
-          {{ tournament.registrations.count }}/2 giocatori — Best of {{ tournament.best_of }}
+          {{ tournament.registrations.count }}/2 giocatori — Best of 3
         {% else %}
-          {{ tournament.registrations.count }}/{{ tournament.max_players }} iscritti — Best of {{ tournament.best_of }}
+          {{ tournament.registrations.count }}/{{ tournament.max_players }} iscritti — Best of 3
         {% endif %}
       </p>
       {% if tournament.scheduled_at %}
@@ -24,7 +24,15 @@
       {% endif %}
     </div>
     {% if user.is_staff %}
-      <a class="btn btn-soft btn-sm" href="{% url 'admin:tournaments_tournament_change' tournament.pk %}">Gestisci</a>
+      <div class="d-flex flex-wrap gap-2">
+        {% if tournament.status == "OPEN" and not tournament.is_duel %}
+          <form method="post" action="{% url 'tournaments:tournament_start' tournament.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-gold btn-sm" type="submit">Avvia torneo</button>
+          </form>
+        {% endif %}
+        <a class="btn btn-soft btn-sm" href="{% url 'admin:tournaments_tournament_change' tournament.pk %}">Gestisci</a>
+      </div>
     {% endif %}
   </div>
 </section>

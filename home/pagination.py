@@ -1,7 +1,7 @@
 # Utility di paginazione per sezioni multiple nella stessa pagina.
 # Invece di usare il paginatore standard di Django (che gestisce
 # una sola lista per pagina), paginate_section() permette di avere
-# fino a 6 sezioni paginate indipendentemente nella stessa view
+# più sezioni paginate indipendentemente nella stessa view
 # (es. tornei aperti, tornei passati, duelli... nella TournamentListView).
 #
 # Ogni sezione ha il suo page_param (es. "open_tournaments_page")

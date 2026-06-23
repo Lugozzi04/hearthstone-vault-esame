@@ -4,7 +4,6 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import Group
 
 from home.mixins import BootstrapFormMixin
-from home.permissions import ensure_default_groups
 from profiles.models import UserProfile
 
 User = get_user_model()
@@ -12,7 +11,6 @@ User = get_user_model()
 
 class HearthstoneUserCreationForm(BootstrapFormMixin, UserCreationForm):
     email = forms.EmailField(label="Email", required=True)
-    target_group = "Utente"
 
     class Meta(UserCreationForm.Meta):
         fields = ("username", "password1", "password2")
@@ -24,7 +22,6 @@ class HearthstoneUserCreationForm(BootstrapFormMixin, UserCreationForm):
         if commit:
             user.save()
             UserProfile.objects.get_or_create(user=user)
-            ensure_default_groups()
-            group, _ = Group.objects.get_or_create(name=self.target_group)
+            group, _ = Group.objects.get_or_create(name="Utente")
             group.user_set.add(user)
         return user

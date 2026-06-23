@@ -24,7 +24,7 @@
         <h2>Score</h2>
         {% if match.winner %}<span class="tier-chip">Winner: {{ match.winner.battle_tag }}</span>{% endif %}
       </div>
-      {% if can_manage_match %}
+      {% if can_submit_score %}
         <form method="post" action="{% url 'tournaments:tournament_match_score' match.pk %}" class="form-shell">
           {% csrf_token %}
           <div class="row g-3">
@@ -32,6 +32,10 @@
           </div>
           <button class="btn btn-gold btn-sm mt-3" type="submit">Segnala score</button>
         </form>
+      {% elif match.status == "DONE" %}
+        <p class="text-muted mb-0">Il match è concluso.</p>
+      {% elif can_manage_match and not both_bans_complete %}
+        <p class="text-muted mb-0">Completa prima la fase di ban.</p>
       {% else %}
         <p class="text-muted mb-0">Solo i player coinvolti e lo staff possono segnalare o modificare lo score.</p>
       {% endif %}

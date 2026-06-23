@@ -1,6 +1,5 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
-from django.views.generic import RedirectView
 
 from .views import HomeView, UserCreateView
 
@@ -16,8 +15,7 @@ urlpatterns = [
     ),
     path(
         "logout/",
-        auth_views.LogoutView.as_view(template_name="registration/logged_out.html"),
+        auth_views.LogoutView.as_view(),
         name="logout",
     ),
-    path("dashboard/", RedirectView.as_view(pattern_name="admin:index"), name="dashboard"),
 ]

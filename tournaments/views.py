@@ -1,15 +1,17 @@
 # Viste per tornei, duelli, match e bracket.
-# La TournamentListView è la più complessa: mostra 6 sezioni paginate
-# (tornei aperti, tornei passati, duelli aperti + "i miei" per ognuna).
+# La TournamentListView mostra 7 sezioni paginate indipendenti:
+# tornei aperti/in corso/passati, tornei personali attuali/passati,
+# duelli aperti e duelli personali.
 # I duelli sono tornei con tournament_type=DUEL e max_players=2 —
 # condividono lo stesso modello Tournament ma hanno UI semplificata.
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, ListView
 
 from decks.services import build_decklists
@@ -19,23 +21,19 @@ from tournaments.matches import (
     match_bans_complete,
     match_user_has_submitted_ban,
     save_match_ban,
-    save_message,
-    user_can_access_match,
     user_can_manage_match,
     user_current_tournament_match,
     user_match_side,
 )
-from tournaments.services import bracket_round_sections, update_tournament_match_result
+from tournaments.services import build_initial_bracket, bracket_round_sections, update_tournament_match_result
 
 from .forms import (
     DeckBanForm,
     DuelCreateForm,
     DuelJoinForm,
     MatchScoreForm,
-    TournamentCreateForm,
     TournamentMessageForm,
     TournamentRegistrationForm,
-    TournamentWinnerForm,
 )
 from .models import (
     MatchStatus,
@@ -85,6 +83,17 @@ class TournamentListView(ListView):
         ctx["open_tournaments"] = open_tournaments_page.object_list
         ctx["past_tournaments_page"] = past_tournaments_page
         ctx["past_tournaments"] = past_tournaments_page.object_list
+
+        ongoing_tournaments_page = paginate_section(
+            self.request,
+            attach_user_matches(
+                tournaments.filter(status=TournamentStatus.ONGOING, tournament_type=TournamentType.TOURNAMENT),
+                self.request.user,
+            ),
+            4, "ongoing_tournaments_page", "ongoing-tournaments",
+        )
+        ctx["ongoing_tournaments_page"] = ongoing_tournaments_page
+        ctx["ongoing_tournaments"] = ongoing_tournaments_page.object_list
         ctx["my_current_tournaments"] = []
         ctx["my_past_tournaments"] = []
 
@@ -194,7 +203,6 @@ class TournamentDetailView(DetailView):
         if ctx["can_edit_registration"]:
             ctx["my_decklists"] = build_decklists(registration.deck_codes())
         ctx["user_current_match"] = user_current_tournament_match(self.request.user, tournament)
-        ctx["registration_form"] = TournamentRegistrationForm()
         if tournament.is_duel:
             ctx["join_form"] = DuelJoinForm()
         return ctx
@@ -224,7 +232,6 @@ class TournamentBracketView(DetailView):
         ctx = super().get_context_data(**kwargs)
         sections = bracket_round_sections(self.object)
         ctx["round_sections"] = sections
-        ctx["round_count"] = len(sections)
         ctx["match_count"] = self.object.matches.count()
         ctx["current_round"] = None
         for section in sections:
@@ -234,10 +241,9 @@ class TournamentBracketView(DetailView):
         return ctx
 
 
+@login_required
 def tournament_register(request, pk):
     tournament = get_object_or_404(Tournament, pk=pk)
-    if not request.user.is_authenticated:
-        return redirect("home:login")
 
     registration = tournament.registrations.filter(user=request.user).first()
     if tournament.status != TournamentStatus.OPEN:
@@ -250,14 +256,21 @@ def tournament_register(request, pk):
     if request.method == "POST":
         form = TournamentRegistrationForm(request.POST)
         if form.is_valid():
-            is_new_registration = registration is None
-            if registration is None:
-                registration = TournamentRegistration(tournament=tournament, user=request.user)
-            registration.battle_tag = form.cleaned_data["battle_tag"]
-            registration.deck_code_1 = form.cleaned_data["deck_code_1"]
-            registration.deck_code_2 = form.cleaned_data["deck_code_2"]
-            registration.deck_code_3 = form.cleaned_data["deck_code_3"]
-            registration.save()
+            with transaction.atomic():
+                tournament = Tournament.objects.select_for_update().get(pk=tournament.pk)
+                registration = tournament.registrations.filter(user=request.user).first()
+                if registration is None and not tournament.can_register:
+                    messages.error(request, "Il torneo è pieno o le iscrizioni sono chiuse.")
+                    return redirect("tournaments:tournament_detail", pk=tournament.pk)
+
+                is_new_registration = registration is None
+                if registration is None:
+                    registration = TournamentRegistration(tournament=tournament, user=request.user)
+                registration.battle_tag = form.cleaned_data["battle_tag"]
+                registration.deck_code_1 = form.cleaned_data["deck_code_1"]
+                registration.deck_code_2 = form.cleaned_data["deck_code_2"]
+                registration.deck_code_3 = form.cleaned_data["deck_code_3"]
+                registration.save()
             messages.success(request, "Iscrizione completata." if is_new_registration else "Liste torneo salvate.")
             return redirect("tournaments:tournament_detail", pk=tournament.pk)
         messages.error(request, "Controlla BattleTag e deck code.")
@@ -292,20 +305,14 @@ class TournamentMatchDetailView(LoginRequiredMixin, DetailView):
             "player1__user",
             "player2__user",
             "winner__user",
-        ).prefetch_related("messages__author")
-
-    def get_object(self, queryset=None):
-        match = super().get_object(queryset)
-        if not user_can_access_match(self.request.user, match):
-            raise PermissionDenied
-        return match
+        )
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         match = self.object
         ctx["message_form"] = TournamentMessageForm()
         ctx["score_form"] = MatchScoreForm(
-            initial={"player1_score": match.player1_score, "player2_score": match.player2_score}
+            initial={"player1_score": match.player1_score, "player2_score": match.player2_score},
         )
         ctx["ban_form"] = DeckBanForm()
         # Decklist dei due giocatori
@@ -332,8 +339,16 @@ class TournamentMatchDetailView(LoginRequiredMixin, DetailView):
         ctx["can_submit_ban"] = (
             ctx["can_manage_match"]
             and match.is_playable
+            and match.status != MatchStatus.DONE
+            and not match.winner_id
             and not ctx["both_bans_complete"]
             and not ctx["user_has_submitted_ban"]
+        )
+        ctx["can_submit_score"] = (
+            ctx["can_manage_match"]
+            and match.is_playable
+            and match.status != MatchStatus.DONE
+            and ctx["both_bans_complete"]
         )
         ctx["display_player1_banned_deck"] = match.player1_banned_deck if ctx["both_bans_complete"] else None
         ctx["display_player2_banned_deck"] = match.player2_banned_deck if ctx["both_bans_complete"] else None
@@ -341,6 +356,7 @@ class TournamentMatchDetailView(LoginRequiredMixin, DetailView):
 
 
 @login_required
+@require_POST
 def tournament_match_score(request, pk):
     match = get_object_or_404(
         TournamentMatch.objects.select_related("player1__user", "player2__user", "tournament"),
@@ -348,9 +364,9 @@ def tournament_match_score(request, pk):
     )
     if not user_can_manage_match(request.user, match):
         raise PermissionDenied
-    if request.method == "POST":
-        form = MatchScoreForm(request.POST)
-        if form.is_valid():
+    form = MatchScoreForm(request.POST)
+    if form.is_valid():
+        try:
             update_tournament_match_result(
                 match,
                 form.cleaned_data["player1_score"],
@@ -358,70 +374,74 @@ def tournament_match_score(request, pk):
                 request.user,
             )
             messages.success(request, "Risultato aggiornato.")
-        else:
-            messages.error(request, "Score non valido.")
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+    else:
+        messages.error(request, "Score non valido.")
     return redirect("tournaments:tournament_match_detail", pk=match.pk)
 
 
 @login_required
+@require_POST
 def tournament_match_ban(request, pk):
     match = get_object_or_404(TournamentMatch.objects.select_related("player1__user", "player2__user"), pk=pk)
     if not user_can_manage_match(request.user, match):
         raise PermissionDenied
-    if request.method == "POST":
-        form = DeckBanForm(request.POST)
-        if form.is_valid():
-            success, message = save_match_ban(
-                match,
-                request.user,
-                int(form.cleaned_data["banned_deck"]),
-                request.POST.get("target", ""),
-            )
-            (messages.success if success else messages.error)(request, message)
-        else:
-            messages.error(request, "Ban non valido.")
+    form = DeckBanForm(request.POST)
+    if form.is_valid():
+        success, message = save_match_ban(
+            match,
+            request.user,
+            int(form.cleaned_data["banned_deck"]),
+            request.POST.get("target", ""),
+        )
+        (messages.success if success else messages.error)(request, message)
+    else:
+        messages.error(request, "Ban non valido.")
     return redirect("tournaments:tournament_match_detail", pk=match.pk)
 
 
 @login_required
+@require_POST
 def tournament_match_message(request, pk):
     match = get_object_or_404(TournamentMatch.objects.select_related("player1__user", "player2__user"), pk=pk)
     if not user_can_manage_match(request.user, match):
         raise PermissionDenied
-    if request.method == "POST":
-        form = TournamentMessageForm(request.POST, request.FILES)
-        if form.is_valid():
-            save_message(form, request.user, match=match)
-        else:
-            messages.error(request, "Messaggio non valido.")
+    form = TournamentMessageForm(request.POST, request.FILES)
+    if form.is_valid():
+        message = form.save(commit=False)
+        message.match = match
+        message.author = request.user
+        message.save()
+    else:
+        messages.error(request, "Messaggio non valido.")
     return redirect("tournaments:tournament_match_detail", pk=match.pk)
 
 
 # ==== DUEL VIEWS ====
 
+@login_required
 def duel_create(request):
     """Crea un duello (torneo con tournament_type=DUEL e max_players=2)."""
-    if not request.user.is_authenticated:
-        return redirect("home:login")
     if request.method == "POST":
         form = DuelCreateForm(request.POST)
         if form.is_valid():
-            tournament = Tournament.objects.create(
-                title=form.cleaned_data["title"],
-                description=form.cleaned_data.get("description", ""),
-                created_by=request.user,
-                tournament_type=TournamentType.DUEL,
-                max_players=2,
-                best_of=3,
-            )
-            TournamentRegistration.objects.create(
-                tournament=tournament,
-                user=request.user,
-                battle_tag=form.cleaned_data["battle_tag"],
-                deck_code_1=form.cleaned_data["deck_code_1"],
-                deck_code_2=form.cleaned_data["deck_code_2"],
-                deck_code_3=form.cleaned_data["deck_code_3"],
-            )
+            with transaction.atomic():
+                tournament = Tournament.objects.create(
+                    title=form.cleaned_data["title"],
+                    description=form.cleaned_data.get("description", ""),
+                    created_by=request.user,
+                    tournament_type=TournamentType.DUEL,
+                    max_players=2,
+                )
+                TournamentRegistration.objects.create(
+                    tournament=tournament,
+                    user=request.user,
+                    battle_tag=form.cleaned_data["battle_tag"],
+                    deck_code_1=form.cleaned_data["deck_code_1"],
+                    deck_code_2=form.cleaned_data["deck_code_2"],
+                    deck_code_3=form.cleaned_data["deck_code_3"],
+                )
             messages.success(request, "Sfida pubblicata.")
             return redirect("tournaments:tournament_detail", pk=tournament.pk)
     else:
@@ -430,18 +450,23 @@ def duel_create(request):
 
 
 @login_required
+@require_POST
 def tournament_join(request, pk):
-    tournament = get_object_or_404(Tournament, pk=pk, tournament_type=TournamentType.DUEL)
-    if not tournament.can_register:
-        messages.error(request, "Sfida non disponibile.")
-        return redirect("tournaments:tournament_detail", pk=pk)
-    if tournament.registrations.filter(user=request.user).exists():
-        messages.error(request, "Sei già iscritto.")
-        return redirect("tournaments:tournament_detail", pk=pk)
+    form = DuelJoinForm(request.POST)
+    if form.is_valid():
+        with transaction.atomic():
+            tournament = get_object_or_404(
+                Tournament.objects.select_for_update(),
+                pk=pk,
+                tournament_type=TournamentType.DUEL,
+            )
+            if not tournament.can_register:
+                messages.error(request, "Sfida non disponibile.")
+                return redirect("tournaments:tournament_detail", pk=pk)
+            if tournament.registrations.filter(user=request.user).exists():
+                messages.error(request, "Sei già iscritto.")
+                return redirect("tournaments:tournament_detail", pk=pk)
 
-    if request.method == "POST":
-        form = DuelJoinForm(request.POST)
-        if form.is_valid():
             TournamentRegistration.objects.create(
                 tournament=tournament,
                 user=request.user,
@@ -461,28 +486,22 @@ def tournament_join(request, pk):
                     player1=regs[0],
                     player2=regs[1],
                 )
-            messages.success(request, "Sei entrato nella sfida. Il match è stato creato.")
-        else:
-            messages.error(request, "Controlla BattleTag e deck code.")
+        messages.success(request, "Sei entrato nella sfida. Il match è stato creato.")
+    else:
+        messages.error(request, "Controlla BattleTag e deck code.")
     return redirect("tournaments:tournament_detail", pk=pk)
 
 
 @login_required
-def tournament_winner(request, pk):
-    tournament = get_object_or_404(Tournament, pk=pk, tournament_type=TournamentType.DUEL)
-    if not tournament.registrations.filter(user=request.user).exists():
-        raise PermissionDenied
-    if tournament.status != TournamentStatus.ONGOING:
+@require_POST
+def tournament_start(request, pk):
+    if not request.user.is_staff:
         raise PermissionDenied
 
-    if request.method == "POST":
-        form = TournamentWinnerForm(request.POST, tournament=tournament)
-        if form.is_valid():
-            winner_id = int(form.cleaned_data["winner"])
-            tournament.winner_id = winner_id
-            tournament.status = TournamentStatus.FINISHED
-            tournament.save(update_fields=["winner", "status"])
-            messages.success(request, "Vincitore salvato.")
-        else:
-            messages.error(request, "Selezione non valida.")
+    tournament = get_object_or_404(Tournament, pk=pk)
+    try:
+        build_initial_bracket(tournament)
+        messages.success(request, "Torneo avviato e bracket generato.")
+    except ValidationError as exc:
+        messages.error(request, " ".join(exc.messages))
     return redirect("tournaments:tournament_detail", pk=pk)

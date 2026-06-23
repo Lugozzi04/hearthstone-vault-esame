@@ -55,6 +55,19 @@
 </div>
 {% include "decks/_section_pager.html" with page_obj=open_tournaments_page %}
 
+<div class="section-head" id="ongoing-tournaments">
+  <h2>Tornei in corso</h2>
+</div>
+
+<div class="stack-gap bounded-list mb-4">
+  {% for tournament in ongoing_tournaments %}
+    {% include "tournaments/_tournament_card.html" with tournament=tournament %}
+  {% empty %}
+    <div class="glass-card">Nessun torneo in corso.</div>
+  {% endfor %}
+</div>
+{% include "decks/_section_pager.html" with page_obj=ongoing_tournaments_page %}
+
 <div class="section-head" id="past-tournaments">
   <h2>Tornei passati</h2>
 </div>

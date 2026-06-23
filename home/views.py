@@ -53,10 +53,6 @@ class HomeView(TemplateView):
             "standard_count": Card.objects.filter(legal_cards_queryset_q("STANDARD")).count(),
             "wild_count": Card.objects.filter(legal_cards_queryset_q("WILD")).count(),
             "deck_count": Deck.objects.count(),
-            "my_deck_count": Deck.objects.filter(owner=self.request.user).count()
-            if self.request.user.is_authenticated
-            else 0,
-            "meta_count": MetaTierEntry.objects.filter(is_active=True).count(),
             "featured_decks": featured_decks,
             "featured_meta": featured_meta,
             "last_user_deck": last_user_deck,

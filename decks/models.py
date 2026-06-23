@@ -8,13 +8,9 @@ from cards.models import CardClass
 class DeckFormat(models.TextChoices):
     STANDARD = "STANDARD", "Standard"
     WILD = "WILD", "Wild"
-    TWIST = "TWIST", "Twist"
-    CLASSIC = "CLASSIC", "Classic"
 
 
 class Deck(models.Model):
-    MINIMUM_CARDS = 30
-
     title = models.CharField(max_length=140)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -68,10 +64,6 @@ class Deck(models.Model):
             cost = entry.card.cost or 0
             weighted += cost * entry.copies
         return round(weighted / total_cards, 2)
-
-    @property
-    def has_minimum_cards(self):
-        return self.total_cards >= self.MINIMUM_CARDS
 
     @property
     def like_count(self):

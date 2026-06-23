@@ -59,13 +59,6 @@ class Command(BaseCommand):
 
         cards = []
         for item in cards_data:
-            mechanics = []
-            for mechanic in item.get("mechanics", []) or []:
-                if isinstance(mechanic, dict):
-                    mechanics.append(mechanic.get("name", mechanic))
-                else:
-                    mechanics.append(mechanic)
-
             cards.append(
                 Card(
                     card_id=item["id"],
@@ -73,7 +66,6 @@ class Command(BaseCommand):
                     name=item.get("name", ""),
                     text=item.get("text", ""),
                     flavor=item.get("flavor", ""),
-                    artist=item.get("artist", ""),
                     card_class=normalize_choice(
                         item.get("cardClass", CardClass.NEUTRAL),
                         card_class_values,
@@ -89,19 +81,12 @@ class Command(BaseCommand):
                     cost=item.get("cost"),
                     attack=item.get("attack"),
                     health=item.get("health"),
-                    durability=item.get("durability"),
-                    armor=item.get("armor"),
                     collectible=bool(item.get("collectible", False)),
                     elite=item.get("elite", False),
-                    race=item.get("race", ""),
-                    faction=item.get("faction", ""),
-                    mechanics=mechanics,
-                    multi_class_group=item.get("multiClassGroup", ""),
                     classes=item.get("classes", []) or [],
                     classes_text=("," + ",".join(item.get("classes", []) or []) + ",")
                     if item.get("classes", [])
                     else "",
-                    raw_data=item,
                 )
             )
 
@@ -115,7 +100,6 @@ class Command(BaseCommand):
                     "name",
                     "text",
                     "flavor",
-                    "artist",
                     "card_class",
                     "card_type",
                     "rarity",
@@ -123,20 +107,11 @@ class Command(BaseCommand):
                     "cost",
                     "attack",
                     "health",
-                    "durability",
-                    "armor",
                     "collectible",
                     "elite",
-                    "race",
-                    "faction",
-                    "mechanics",
-                    "multi_class_group",
                     "classes",
                     "classes_text",
-                    "raw_data",
                 ],
                 unique_fields=["card_id"],
             )
         self.stdout.write(self.style.SUCCESS(f"Imported {len(cards)} cards"))
-
-        self.stdout.write(self.style.SUCCESS("Import finished"))

@@ -1,9 +1,11 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase, Client
 from django.urls import reverse
 
-from accounts.models import User
 from cards.models import Card, CardClass
 from decks.models import Deck, DeckFormat
+
+User = get_user_model()
 
 
 class TestDeckGalleryView(TestCase):

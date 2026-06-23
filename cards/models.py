@@ -34,7 +34,6 @@ class Card(models.Model):
     name = models.CharField(max_length=200, db_index=True)
     text = models.TextField(blank=True)
     flavor = models.TextField(blank=True)
-    artist = models.CharField(max_length=120, blank=True)
     card_class = models.CharField(
         max_length=16,
         choices=CardClass.choices,
@@ -52,17 +51,10 @@ class Card(models.Model):
     cost = models.PositiveSmallIntegerField(blank=True, null=True, db_index=True)
     attack = models.PositiveSmallIntegerField(blank=True, null=True)
     health = models.PositiveSmallIntegerField(blank=True, null=True)
-    durability = models.PositiveSmallIntegerField(blank=True, null=True)
-    armor = models.PositiveSmallIntegerField(blank=True, null=True)
     collectible = models.BooleanField(default=False, db_index=True)
     elite = models.BooleanField(default=False)
-    race = models.CharField(max_length=64, blank=True, db_index=True)
-    faction = models.CharField(max_length=64, blank=True)
-    mechanics = models.JSONField(default=list, blank=True)
-    multi_class_group = models.CharField(max_length=64, blank=True)
     classes = models.JSONField(default=list, blank=True)
     classes_text = models.CharField(max_length=128, blank=True, default="", db_index=True)
-    raw_data = models.JSONField(default=dict, blank=True)
 
     class Meta:
         db_table = 'mazzi_card'
